@@ -1,0 +1,27 @@
+<!-- Generated file — do not edit; regenerated with the SDK. -->
+
+# HyperliquidCandles — operations
+
+Accessor: `client.hyperliquid_candles` · Source: `xarchive0/apis/hyperliquid_candles.py` · 1 operation
+
+Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omit what its invariants table covers and are otherwise self-contained, so chunk at block level. Signatures are the sync parsed spelling; the async and raw spellings take the same parameter names, the async ones typing `request_options` as `AsyncRequestOptionsOrDict` (see sdk-map.md). **Type sources** names the module declaring each type an operation mentions, so resolving a body, return or error payload is a lookup rather than a search; the runtime types `RawError` and `ApiResult` are excluded.
+
+### client.hyperliquid_candles.get_hyperliquid_candles
+
+- **Route**: `GET /v1/hyperliquid/candles/{symbol}`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_hyperliquid_candles(symbol: str, *, start: int | None = None, end: int | None = None, interval: Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr | None = Interval0XArchiveHip3BuilderPerpsCandlesApi._1H, cursor: str | None = None, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `symbol`
+- **Params**: `symbol` — path · `start` — query · `end` — query · `interval` — query · `cursor` — query · `limit` — query
+- **Returns (parsed)**: `ApiResponseCandleArray`
+- **Returns (raw)**: `ApiResult[ApiResponseCandleArray, GetHyperliquidCandlesErrorBody]`
+- **Error**: `GetHyperliquidCandlesErrorBody` — **Case A (typed)**
+- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr` | `xarchive0/models/enums/interval0_x_archive_hip3_builder_perps_candles_api.py` |
+| `ApiResponseCandleArray` | `xarchive0/models/api_response_candle_array.py` |
+| `GetHyperliquidCandlesErrorBody` | `xarchive0/errors/get_hyperliquid_candles_error.py` |
+| `Error` | `xarchive0/models/error.py` |
+

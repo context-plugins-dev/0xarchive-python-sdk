@@ -1,0 +1,63 @@
+<!-- Generated file — do not edit; regenerated with the SDK. -->
+
+# LighterConvenience — operations
+
+Accessor: `client.lighter_convenience` · Source: `xarchive0/apis/lighter_convenience.py` · 3 operations
+
+Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omit what its invariants table covers and are otherwise self-contained, so chunk at block level. Signatures are the sync parsed spelling; the async and raw spellings take the same parameter names, the async ones typing `request_options` as `AsyncRequestOptionsOrDict` (see sdk-map.md). **Type sources** names the module declaring each type an operation mentions, so resolving a body, return or error payload is a lookup rather than a search; the runtime types `RawError` and `ApiResult` are excluded.
+
+### client.lighter_convenience.get_lighter_freshness
+
+- **Route**: `GET /v1/lighter/freshness/{symbol}`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_lighter_freshness(symbol: str, *, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `symbol`
+- **Params**: `symbol` — path
+- **Returns (parsed)**: `ApiResponseCoinFreshness`
+- **Returns (raw)**: `ApiResult[ApiResponseCoinFreshness, GetLighterFreshnessErrorBody]`
+- **Error**: `GetLighterFreshnessErrorBody` — **Case A (typed)**
+- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `ApiResponseCoinFreshness` | `xarchive0/models/api_response_coin_freshness.py` |
+| `GetLighterFreshnessErrorBody` | `xarchive0/errors/get_lighter_freshness_error.py` |
+| `Error` | `xarchive0/models/error.py` |
+
+### client.lighter_convenience.get_lighter_price_history
+
+- **Route**: `GET /v1/lighter/prices/{symbol}`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_lighter_price_history(symbol: str, *, start: int | None = None, end: int | None = None, interval: IntervalOrStr | None = None, limit: int | None = 100, cursor: str | None = None, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `symbol`
+- **Params**: `symbol` — path · `start` — query · `end` — query · `interval` — query · `limit` — query · `cursor` — query
+- **Returns (parsed)**: `ApiResponsePriceSnapshotArray`
+- **Returns (raw)**: `ApiResult[ApiResponsePriceSnapshotArray, GetLighterPriceHistoryErrorBody]`
+- **Error**: `GetLighterPriceHistoryErrorBody` — **Case A (typed)**
+- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `IntervalOrStr` | `xarchive0/models/enums/interval.py` |
+| `ApiResponsePriceSnapshotArray` | `xarchive0/models/api_response_price_snapshot_array.py` |
+| `GetLighterPriceHistoryErrorBody` | `xarchive0/errors/get_lighter_price_history_error.py` |
+| `Error` | `xarchive0/models/error.py` |
+
+### client.lighter_convenience.get_lighter_summary
+
+- **Route**: `GET /v1/lighter/summary/{symbol}`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_lighter_summary(symbol: str, *, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `symbol`
+- **Params**: `symbol` — path
+- **Returns (parsed)**: `ApiResponseCoinSummary`
+- **Returns (raw)**: `ApiResult[ApiResponseCoinSummary, GetLighterSummaryErrorBody]`
+- **Error**: `GetLighterSummaryErrorBody` — **Case A (typed)**
+- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `ApiResponseCoinSummary` | `xarchive0/models/api_response_coin_summary.py` |
+| `GetLighterSummaryErrorBody` | `xarchive0/errors/get_lighter_summary_error.py` |
+| `Error` | `xarchive0/models/error.py` |
+

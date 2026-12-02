@@ -1,0 +1,171 @@
+<!-- Generated file — do not edit; regenerated with the SDK. -->
+
+# LighterOnRobinhoodChainPositions — operations
+
+Accessor: `client.lighter_on_robinhood_chain_positions` · Source: `xarchive0/apis/lighter_on_robinhood_chain_positions.py` · 8 operations
+
+Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omit what its invariants table covers and are otherwise self-contained, so chunk at block level. Signatures are the sync parsed spelling; the async and raw spellings take the same parameter names, the async ones typing `request_options` as `AsyncRequestOptionsOrDict` (see sdk-map.md). **Type sources** names the module declaring each type an operation mentions, so resolving a body, return or error payload is a lookup rather than a search; the runtime types `RawError` and `ApiResult` are excluded.
+
+### client.lighter_on_robinhood_chain_positions.get_rh_lighter_account_position_changes
+
+- **Route**: `GET /v1/rh-lighter/accounts/{account_index}/positions/changes`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_rh_lighter_account_position_changes(account_index: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, symbol: str | None = None, limit: int | None = 500, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `account_index`
+- **Params**: `account_index` — path · `start` — query · `end` — query · `symbol` — query · `limit` — query · `cursor` — query · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponsePositionChangeArray`
+- **Returns (raw)**: `ApiResult[ApiResponsePositionChangeArray, GetRhLighterAccountPositionChangesErrorBody]`
+- **Error**: `GetRhLighterAccountPositionChangesErrorBody` — **Case A (typed)**
+- **Error arms**: `ErrorResponse` [400, 401, 403, 404, 429, 503] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponsePositionChangeArray` | `xarchive0/models/api_response_position_change_array.py` |
+| `GetRhLighterAccountPositionChangesErrorBody` | `xarchive0/errors/get_rh_lighter_account_position_changes_error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
+
+### client.lighter_on_robinhood_chain_positions.get_rh_lighter_account_positions
+
+- **Route**: `GET /v1/rh-lighter/accounts/{account_index}/positions`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_rh_lighter_account_positions(account_index: str, *, timestamp: TimeInput | TimeInputDict | None = None, symbol: str | None = None, limit: int | None = 500, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `account_index`
+- **Params**: `account_index` — path · `timestamp` — query · `symbol` — query · `limit` — query · `cursor` — query · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponseWalletPositions`
+- **Returns (raw)**: `ApiResult[ApiResponseWalletPositions, GetRhLighterAccountPositionsErrorBody]`
+- **Error**: `GetRhLighterAccountPositionsErrorBody` — **Case A (typed)**
+- **Error arms**: `ErrorResponse` [400, 401, 403, 404, 429, 503] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponseWalletPositions` | `xarchive0/models/api_response_wallet_positions.py` |
+| `GetRhLighterAccountPositionsErrorBody` | `xarchive0/errors/get_rh_lighter_account_positions_error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
+
+### client.lighter_on_robinhood_chain_positions.get_rh_lighter_account_positions_history
+
+- **Route**: `GET /v1/rh-lighter/accounts/{account_index}/positions/history`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_rh_lighter_account_positions_history(account_index: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, symbol: str | None = None, limit: int | None = 500, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `account_index`
+- **Params**: `account_index` — path · `start` — query · `end` — query · `symbol` — query · `limit` — query · `cursor` — query · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponsePositionArray`
+- **Returns (raw)**: `ApiResult[ApiResponsePositionArray, GetRhLighterAccountPositionsHistoryErrorBody]`
+- **Error**: `GetRhLighterAccountPositionsHistoryErrorBody` — **Case A (typed)**
+- **Error arms**: `ErrorResponse` [400, 401, 403, 404, 429, 503] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponsePositionArray` | `xarchive0/models/api_response_position_array.py` |
+| `GetRhLighterAccountPositionsHistoryErrorBody` | `xarchive0/errors/get_rh_lighter_account_positions_history_error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
+
+### client.lighter_on_robinhood_chain_positions.get_rh_lighter_account_summary
+
+- **Route**: `GET /v1/rh-lighter/accounts/{account_index}/account`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_rh_lighter_account_summary(account_index: str, *, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `account_index`
+- **Params**: `account_index` — path · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponseAccountSummaryArray`
+- **Returns (raw)**: `ApiResult[ApiResponseAccountSummaryArray, GetRhLighterAccountSummaryErrorBody]`
+- **Error**: `GetRhLighterAccountSummaryErrorBody` — **Case A (typed)**
+- **Error arms**: `ErrorResponse` [400, 401, 429, 503] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponseAccountSummaryArray` | `xarchive0/models/api_response_account_summary_array.py` |
+| `GetRhLighterAccountSummaryErrorBody` | `xarchive0/errors/get_rh_lighter_account_summary_error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
+
+### client.lighter_on_robinhood_chain_positions.get_rh_lighter_account_summary_history
+
+- **Route**: `GET /v1/rh-lighter/accounts/{account_index}/account/history`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_rh_lighter_account_summary_history(account_index: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, limit: int | None = 500, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `account_index`
+- **Params**: `account_index` — path · `start` — query · `end` — query · `limit` — query · `cursor` — query · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponseAccountSummaryArray`
+- **Returns (raw)**: `ApiResult[ApiResponseAccountSummaryArray, GetRhLighterAccountSummaryHistoryErrorBody]`
+- **Error**: `GetRhLighterAccountSummaryHistoryErrorBody` — **Case A (typed)**
+- **Error arms**: `ErrorResponse` [400, 401, 403, 429, 503] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponseAccountSummaryArray` | `xarchive0/models/api_response_account_summary_array.py` |
+| `GetRhLighterAccountSummaryHistoryErrorBody` | `xarchive0/errors/get_rh_lighter_account_summary_history_error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
+
+### client.lighter_on_robinhood_chain_positions.get_rh_lighter_all_positions
+
+- **Route**: `GET /v1/rh-lighter/positions`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_rh_lighter_all_positions(*, hour: int | None = None, include_system: bool | None = False, limit: int | None = 1000, cursor: str | None = None, format_: FormatOrStr | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Params**: `hour` — query · `include_system` — query · `limit` — query · `cursor` — query · `format_` — query `format` · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponseMarketPositionArray`
+- **Returns (raw)**: `ApiResult[ApiResponseMarketPositionArray, GetRhLighterAllPositionsErrorBody]`
+- **Error**: `GetRhLighterAllPositionsErrorBody` — **Case A (typed)**
+- **Error arms**: `ErrorResponse` [400, 401, 403, 404, 409, 429, 503] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `FormatOrStr` | `xarchive0/models/enums/format.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponseMarketPositionArray` | `xarchive0/models/api_response_market_position_array.py` |
+| `GetRhLighterAllPositionsErrorBody` | `xarchive0/errors/get_rh_lighter_all_positions_error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
+
+### client.lighter_on_robinhood_chain_positions.get_rh_lighter_market_positions
+
+- **Route**: `GET /v1/rh-lighter/positions/{symbol}`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_rh_lighter_market_positions(symbol: str, *, hour: int | None = None, side: Side2OrStr | None = None, min_value: float | None = None, include_system: bool | None = False, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `symbol`
+- **Params**: `symbol` — path · `hour` — query · `side` — query · `min_value` — query · `include_system` — query · `limit` — query · `cursor` — query · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponseMarketPositionArray`
+- **Returns (raw)**: `ApiResult[ApiResponseMarketPositionArray, GetRhLighterMarketPositionsErrorBody]`
+- **Error**: `GetRhLighterMarketPositionsErrorBody` — **Case A (typed)**
+- **Error arms**: `ErrorResponse` [400, 401, 403, 404, 409, 429, 503] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `Side2OrStr` | `xarchive0/models/enums/side2.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponseMarketPositionArray` | `xarchive0/models/api_response_market_position_array.py` |
+| `GetRhLighterMarketPositionsErrorBody` | `xarchive0/errors/get_rh_lighter_market_positions_error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
+
+### client.lighter_on_robinhood_chain_positions.get_rh_lighter_market_positions_summary
+
+- **Route**: `GET /v1/rh-lighter/positions/{symbol}/summary`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_rh_lighter_market_positions_summary(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, include_system: bool | None = False, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `symbol`
+- **Params**: `symbol` — path · `start` — query · `end` — query · `include_system` — query · `limit` — query · `cursor` — query · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponseMarketPositionsSummaryArray`
+- **Returns (raw)**: `ApiResult[ApiResponseMarketPositionsSummaryArray, GetRhLighterMarketPositionsSummaryErrorBody]`
+- **Error**: `GetRhLighterMarketPositionsSummaryErrorBody` — **Case A (typed)**
+- **Error arms**: `ErrorResponse` [400, 401, 403, 404, 429, 503] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponseMarketPositionsSummaryArray` | `xarchive0/models/api_response_market_positions_summary_array.py` |
+| `GetRhLighterMarketPositionsSummaryErrorBody` | `xarchive0/errors/get_rh_lighter_market_positions_summary_error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
+
