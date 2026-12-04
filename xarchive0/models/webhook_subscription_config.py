@@ -29,7 +29,7 @@ class WebhookSubscriptionConfig(SdkBaseModel):
     """Wallets to match, for an address scoped event type. Every address must already be on your watched list. Omit to
     match all of them."""
 
-    params: Optional[Any] = UNSET
+    params: Optional[dict[str, Any]] = UNSET
     """Parameter values for the event type, keyed by the parameter names it declares. A declared parameter you leave out
     is stored at its default. A declared parameter may also be written at the top level of the config."""
 
@@ -45,6 +45,6 @@ class WebhookSubscriptionConfigDict(TypedDict):
     venue: NotRequired[Venue0XArchiveWebhooksPreviewsApiDict]
     symbols: NotRequired[list[str]]
     addresses: NotRequired[list[str]]
-    params: NotRequired[Any]
+    params: NotRequired[dict[str, Any]]
     conditions: NotRequired[list[WebhookSubscriptionConditionDict]]
     min_notional_usd: NotRequired[float]

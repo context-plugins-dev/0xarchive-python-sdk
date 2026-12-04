@@ -4,7 +4,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, OptionalNullable, RFC3339DateTime, SdkBaseModel
 from .enums.severity import SeverityOrStr
-from .enums.status3 import Status3OrStr
+from .enums.status_open import StatusOpenOrStr
 
 
 class Incident(SdkBaseModel):
@@ -13,7 +13,7 @@ class Incident(SdkBaseModel):
     id: Optional[str] = UNSET
     """Unique incident ID"""
 
-    status: Optional[Status3OrStr] = UNSET
+    status: Optional[StatusOpenOrStr] = UNSET
     severity: Optional[SeverityOrStr] = UNSET
     exchange: OptionalNullable[str] = UNSET
     """Affected exchange"""
@@ -37,7 +37,7 @@ class Incident(SdkBaseModel):
 
 class IncidentDict(TypedDict):
     id: NotRequired[str]
-    status: NotRequired[Status3OrStr]
+    status: NotRequired[StatusOpenOrStr]
     severity: NotRequired[SeverityOrStr]
     exchange: NotRequired[str | None]
     data_types: NotRequired[list[str]]

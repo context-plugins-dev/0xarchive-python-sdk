@@ -4,7 +4,7 @@ from typing import Annotated, TypeAlias
 from ...core import open_enum_validator
 
 
-class Side1(str, Enum):
+class SideDatum(str, Enum):
     """B = bid, A = ask."""
 
     B = "B"
@@ -13,4 +13,4 @@ class Side1(str, Enum):
     __str__ = str.__str__
 
 
-Side1OrStr: TypeAlias = Annotated[Side1 | str, open_enum_validator(Side1)]
+SideDatumOrStr: TypeAlias = Annotated[SideDatum | str, open_enum_validator(SideDatum)]

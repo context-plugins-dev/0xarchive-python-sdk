@@ -14,10 +14,10 @@ class WebhookPreviewOccurrence(SdkBaseModel):
     """The occurrence's own timestamp. A real delivery's ``observed_at`` is this plus the time it takes to see the
     occurrence."""
 
-    data: Any
+    data: dict[str, Any]
     """The occurrence body, the same ``data`` a delivery would carry."""
 
 
 class WebhookPreviewOccurrenceDict(TypedDict):
     observed_at_estimate: RFC3339DateTime
-    data: Any
+    data: dict[str, Any]

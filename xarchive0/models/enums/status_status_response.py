@@ -4,7 +4,7 @@ from typing import Annotated, TypeAlias
 from ...core import open_enum_validator
 
 
-class Status2(str, Enum):
+class StatusStatusResponse(str, Enum):
     """Overall system status"""
 
     OPERATIONAL = "operational"
@@ -15,4 +15,4 @@ class Status2(str, Enum):
     __str__ = str.__str__
 
 
-Status2OrStr: TypeAlias = Annotated[Status2 | str, open_enum_validator(Status2)]
+StatusStatusResponseOrStr: TypeAlias = Annotated[StatusStatusResponse | str, open_enum_validator(StatusStatusResponse)]

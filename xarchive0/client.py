@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+import os
+from collections.abc import Callable, Sequence
 from functools import cached_property
 from types import TracebackType
 
@@ -91,7 +92,7 @@ from .core import (
     RetryOptionsOrDict,
     SdkHook,
     SdkHooksDict,
-    no_auth,
+    UnconfiguredAuthScheme,
     param,
 )
 
@@ -106,7 +107,7 @@ class Xarchive0Client(BaseXarchive0Client[RawClient]):
         logging_options: LoggingOptionsOrDict | None = None,
         hooks: Sequence[SdkHook] | SdkHooksDict | None = None,
         custom_http_client: HttpClient | None = None,
-        api_key_auth: str | None = None,
+        api_key_auth: str | Callable[[], str] | None = None,
     ) -> None:
         super().__init__(
             base_url=base_url, timeout=timeout, retry_options=retry_options, logging_options=logging_options
@@ -125,8 +126,14 @@ class Xarchive0Client(BaseXarchive0Client[RawClient]):
                 param[str]("X-APIMatic-Runtime", PYTHON_RUNTIME),
             ],
         )
+        if api_key_auth is None:
+            api_key_auth = os.environ.get("XARCHIVE0_API_KEY_AUTH", "").strip() or None
         self._auth = AuthSchemes(
-            api_key_auth=ApiKeyHeaderScheme("X-API-Key", api_key_auth) if api_key_auth is not None else no_auth
+            api_key_auth=(
+                ApiKeyHeaderScheme("X-API-Key", api_key_auth)
+                if api_key_auth is not None
+                else UnconfiguredAuthScheme("api_key_auth")
+            ),
         )
 
     @cached_property

@@ -131,7 +131,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/data-quality/incidents`
 - **Auth**: `api_key_auth`
-- **Signature**: `def list_incidents(*, status: Status3OrStr | None = None, exchange: str | None = None, since: int | None = None, limit: int | None = 20, offset: int | None = 0, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def list_incidents(*, status: StatusOpenOrStr | None = None, exchange: str | None = None, since: int | None = None, limit: int | None = 20, offset: int | None = 0, request_options: RequestOptionsOrDict | None = None)`
 - **Params**: `status` — query · `exchange` — query · `since` — query · `limit` — query · `offset` — query
 - **Returns (parsed)**: `IncidentsResponse`
 - **Returns (raw)**: `ApiResult[IncidentsResponse, ListIncidentsErrorBody]`
@@ -140,7 +140,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 | Type | Source |
 | --- | --- |
-| `Status3OrStr` | `xarchive0/models/enums/status3.py` |
+| `StatusOpenOrStr` | `xarchive0/models/enums/status_open.py` |
 | `IncidentsResponse` | `xarchive0/models/incidents_response.py` |
 | `ListIncidentsErrorBody` | `xarchive0/errors/list_incidents_error.py` |
 | `Error` | `xarchive0/models/error.py` |

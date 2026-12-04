@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, OptionalNullable, RFC3339DateTime, SdkBaseModel
-from .enums.side10_x_archive_hip3_builder_perps_positions_api import Side10XArchiveHip3BuilderPerpsPositionsApiOrStr
+from .enums.side_position import SidePositionOrStr
 from .position_cumulative_funding import PositionCumulativeFunding, PositionCumulativeFundingDict
 from .position_leverage import PositionLeverage, PositionLeverageDict
 
@@ -36,7 +36,7 @@ class Position(SdkBaseModel):
     size: str
     """Signed position size in base units (negative is short)."""
 
-    side: Side10XArchiveHip3BuilderPerpsPositionsApiOrStr
+    side: SidePositionOrStr
     """Position side."""
 
     entry_price: str | None
@@ -116,7 +116,7 @@ class PositionDict(TypedDict):
     coin: str
     dex: NotRequired[str]
     size: str
-    side: Side10XArchiveHip3BuilderPerpsPositionsApiOrStr
+    side: SidePositionOrStr
     entry_price: str | None
     mark_price: str | None
     mark_time: RFC3339DateTime | None

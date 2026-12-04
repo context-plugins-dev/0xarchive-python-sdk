@@ -26,7 +26,7 @@ from ..errors.get_symbol_coverage_error import GetSymbolCoverageErrorBody, get_s
 from ..errors.list_incidents_error import ListIncidentsErrorBody, list_incidents_error_mapper
 from ..models.coverage_response import CoverageResponse
 from ..models.enums.exchange import ExchangeOrStr
-from ..models.enums.status3 import Status3OrStr
+from ..models.enums.status_open import StatusOpenOrStr
 from ..models.exchange_coverage_response import ExchangeCoverageResponse
 from ..models.incident import Incident
 from ..models.incidents_response import IncidentsResponse
@@ -173,7 +173,7 @@ class DataQuality:
     def list_incidents(
         self,
         *,
-        status: Status3OrStr | None = None,
+        status: StatusOpenOrStr | None = None,
         exchange: str | None = None,
         since: int | None = None,
         limit: int | None = 20,
@@ -358,7 +358,7 @@ class AsyncDataQuality:
     async def list_incidents(
         self,
         *,
-        status: Status3OrStr | None = None,
+        status: StatusOpenOrStr | None = None,
         exchange: str | None = None,
         since: int | None = None,
         limit: int | None = 20,
@@ -567,7 +567,7 @@ class DataQualityWithRawResponse(SecuredRawResponse[RawClient, Server, AuthSchem
     def list_incidents(
         self,
         *,
-        status: Status3OrStr | None = None,
+        status: StatusOpenOrStr | None = None,
         exchange: str | None = None,
         since: int | None = None,
         limit: int | None = 20,
@@ -591,7 +591,7 @@ class DataQualityWithRawResponse(SecuredRawResponse[RawClient, Server, AuthSchem
             http_method="GET",
             url_template=self._server.default("/v1/data-quality/incidents"),
             query_params=[
-                param[Status3OrStr | None]("status", status),
+                param[StatusOpenOrStr | None]("status", status),
                 param[str | None]("exchange", exchange),
                 param[int | None]("since", since),
                 param[int | None]("limit", limit),
@@ -778,7 +778,7 @@ class AsyncDataQualityWithRawResponse(SecuredRawResponse[AsyncRawClient, Server,
     async def list_incidents(
         self,
         *,
-        status: Status3OrStr | None = None,
+        status: StatusOpenOrStr | None = None,
         exchange: str | None = None,
         since: int | None = None,
         limit: int | None = 20,
@@ -802,7 +802,7 @@ class AsyncDataQualityWithRawResponse(SecuredRawResponse[AsyncRawClient, Server,
             http_method="GET",
             url_template=self._server.default("/v1/data-quality/incidents"),
             query_params=[
-                param[Status3OrStr | None]("status", status),
+                param[StatusOpenOrStr | None]("status", status),
                 param[str | None]("exchange", exchange),
                 param[int | None]("since", since),
                 param[int | None]("limit", limit),

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import secrets
 from base64 import urlsafe_b64encode
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import Generic, Literal, TypeAlias
@@ -119,11 +119,17 @@ class AuthorizationCodeCredentials(OAuth2Credentials, Generic[ScopeT]):
         return self
 
     @classmethod
-    def coerce(cls, value: AuthorizationCodeCredentialsOrDict[ScopeT]) -> AuthorizationCodeCredentials[ScopeT]:
+    def coerce(
+        cls,
+        value: AuthorizationCodeCredentialsOrDict[ScopeT],
+        *,
+        default_scopes: list[ScopeT] | None = None,
+    ) -> AuthorizationCodeCredentials[ScopeT]:
         """Accept either spelling, validating the mapping form.
 
         Args:
             value: The credential, as the typed model or as a mapping.
+            default_scopes: The flow's declared scopes, requested when the caller set no ``scopes``.
 
         Returns:
             The validated model; see :meth:`BasicAuthCredentials.coerce` for why it takes no
@@ -132,9 +138,10 @@ class AuthorizationCodeCredentials(OAuth2Credentials, Generic[ScopeT]):
         Raises:
             ValidationError: If a key is missing or unknown, if ``scopes`` names one this flow does
                 not declare, or if ``pkce`` is ``None`` without a ``client_secret``."""
-        if isinstance(value, cls):
-            return value
-        return cls.model_validate(value)
+        credentials = value if isinstance(value, cls) else cls.model_validate(value)
+        if default_scopes and credentials.scopes is None:
+            return credentials.model_copy(update={"scopes": list(default_scopes)})
+        return credentials
 
 
 class AuthorizationCodeCredentialsDict(TypedDict, Generic[ScopeT]):
@@ -181,12 +188,16 @@ class AsyncAuthorizationCodeCredentials(OAuth2Credentials, Generic[ScopeT]):
 
     @classmethod
     def coerce(
-        cls, value: AsyncAuthorizationCodeCredentialsOrDict[ScopeT]
+        cls,
+        value: AsyncAuthorizationCodeCredentialsOrDict[ScopeT],
+        *,
+        default_scopes: list[ScopeT] | None = None,
     ) -> AsyncAuthorizationCodeCredentials[ScopeT]:
         """See :meth:`AuthorizationCodeCredentials.coerce`.
 
         Args:
             value: The credential, as the typed model or as a mapping.
+            default_scopes: The flow's declared scopes, requested when the caller set no ``scopes``.
 
         Returns:
             The validated model.
@@ -194,9 +205,10 @@ class AsyncAuthorizationCodeCredentials(OAuth2Credentials, Generic[ScopeT]):
         Raises:
             ValidationError: If a key is missing or unknown, if ``scopes`` names one this flow does
                 not declare, or if ``pkce`` is ``None`` without a ``client_secret``."""
-        if isinstance(value, cls):
-            return value
-        return cls.model_validate(value)
+        credentials = value if isinstance(value, cls) else cls.model_validate(value)
+        if default_scopes and credentials.scopes is None:
+            return credentials.model_copy(update={"scopes": list(default_scopes)})
+        return credentials
 
 
 class AsyncAuthorizationCodeCredentialsDict(TypedDict, Generic[ScopeT]):
@@ -217,6 +229,7 @@ AsyncAuthorizationCodeCredentialsOrDict: TypeAlias = (
 
 def _authorization_params(
     credentials: AuthorizationCodeCredentials[ScopeT] | AsyncAuthorizationCodeCredentials[ScopeT],
+    scopes: Sequence[str] | None,
     pkce: _Pkce | None,
 ) -> OAuthParams:
     """RFC 6749 §4.1.1's authorization request, as query parameters.
@@ -226,6 +239,7 @@ def _authorization_params(
 
     Args:
         credentials: The configured credentials, in either flavour.
+        scopes: The scopes to request, or ``None`` for the provider's default.
         pkce: This acquisition's PKCE pair, or ``None`` when PKCE is disabled.
 
     Returns:
@@ -235,7 +249,7 @@ def _authorization_params(
         param[str]("response_type", "code"),
         param[str]("client_id", credentials.client_id),
         param[str]("redirect_uri", credentials.redirect_uri),
-        *scope_params(credentials.scopes),
+        *scope_params(scopes),
     )
     if credentials.state is not None:
         params = (*params, param[str]("state", credentials.state))
@@ -261,7 +275,9 @@ def _code_verifier_params(pkce: _Pkce | None) -> OAuthParams:
     return (param[str]("code_verifier", pkce.verifier),)
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+# Not slotted: Python 3.10 raises ``TypeError`` when a frozen, slotted dataclass is created as
+# ``Source[Scope](...)``.
+@dataclass(frozen=True, kw_only=True)
 class AuthorizationCodeTokenSource(Generic[ScopeT]):
     """The built-in :class:`RefreshableTokenSource` for the authorization-code grant.
 
@@ -278,10 +294,12 @@ class AuthorizationCodeTokenSource(Generic[ScopeT]):
     refresh_url: UrlTemplate
     placement: CredentialsPlacement
 
-    def fetch(self, credentials: AuthorizationCodeCredentials[ScopeT]) -> OAuthTokenRefreshable:
+    def fetch(
+        self, credentials: AuthorizationCodeCredentials[ScopeT], scopes: Sequence[str] | None
+    ) -> OAuthTokenRefreshable:
         pkce = _generate_pkce(credentials.pkce) if credentials.pkce is not None else None
         code = credentials.prompt_for_authorization_code(
-            build_url(self.authorization_url, query_params=_authorization_params(credentials, pkce))
+            build_url(self.authorization_url, query_params=_authorization_params(credentials, scopes, pkce))
         )
         headers, client_params = self.placement(credentials.client_id, credentials.client_secret)
         return unwrap(
@@ -332,7 +350,9 @@ class AuthorizationCodeTokenSource(Generic[ScopeT]):
         return result.payload if isinstance(result, Success) else None
 
 
-@dataclass(frozen=True, slots=True, kw_only=True)
+# Not slotted: Python 3.10 raises ``TypeError`` when a frozen, slotted dataclass is created as
+# ``Source[Scope](...)``.
+@dataclass(frozen=True, kw_only=True)
 class AsyncAuthorizationCodeTokenSource(Generic[ScopeT]):
     """:class:`AuthorizationCodeTokenSource` for the asynchronous client.
 
@@ -344,10 +364,12 @@ class AsyncAuthorizationCodeTokenSource(Generic[ScopeT]):
     refresh_url: UrlTemplate
     placement: CredentialsPlacement
 
-    async def fetch(self, credentials: AsyncAuthorizationCodeCredentials[ScopeT]) -> OAuthTokenRefreshable:
+    async def fetch(
+        self, credentials: AsyncAuthorizationCodeCredentials[ScopeT], scopes: Sequence[str] | None
+    ) -> OAuthTokenRefreshable:
         pkce = _generate_pkce(credentials.pkce) if credentials.pkce is not None else None
         code = await credentials.prompt_for_authorization_code(
-            build_url(self.authorization_url, query_params=_authorization_params(credentials, pkce))
+            build_url(self.authorization_url, query_params=_authorization_params(credentials, scopes, pkce))
         )
         headers, client_params = self.placement(credentials.client_id, credentials.client_secret)
         return unwrap(

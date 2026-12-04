@@ -51,14 +51,14 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 - **Signature**: `def get_hyperliquid_liquidations(symbol: str, *, start: int | None = None, end: int | None = None, cursor: str | None = None, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query
-- **Returns (parsed)**: `ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi`
-- **Returns (raw)**: `ApiResult[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, GetHyperliquidLiquidationsErrorBody]`
+- **Returns (parsed)**: `ApiResponseLiquidationArray`
+- **Returns (raw)**: `ApiResult[ApiResponseLiquidationArray, GetHyperliquidLiquidationsErrorBody]`
 - **Error**: `GetHyperliquidLiquidationsErrorBody` — **Case A (typed)**
 - **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
-| `ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi` | `xarchive0/models/api_response_liquidation_array0_x_archive_hyperliquid_liquidations_api.py` |
+| `ApiResponseLiquidationArray` | `xarchive0/models/api_response_liquidation_array.py` |
 | `GetHyperliquidLiquidationsErrorBody` | `xarchive0/errors/get_hyperliquid_liquidations_error.py` |
 | `Error` | `xarchive0/models/error.py` |
 
@@ -69,14 +69,14 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 - **Signature**: `def get_hyperliquid_liquidations_by_user(user: str, *, start: int | None = None, end: int | None = None, symbol: str | None = None, cursor: str | None = None, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `user`
 - **Params**: `user` — path · `start` — query · `end` — query · `symbol` — query · `cursor` — query · `limit` — query
-- **Returns (parsed)**: `ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi`
-- **Returns (raw)**: `ApiResult[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, GetHyperliquidLiquidationsByUserErrorBody]`
+- **Returns (parsed)**: `ApiResponseLiquidationArray`
+- **Returns (raw)**: `ApiResult[ApiResponseLiquidationArray, GetHyperliquidLiquidationsByUserErrorBody]`
 - **Error**: `GetHyperliquidLiquidationsByUserErrorBody` — **Case A (typed)**
 - **Error arms**: `Error` [401, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
-| `ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi` | `xarchive0/models/api_response_liquidation_array0_x_archive_hyperliquid_liquidations_api.py` |
+| `ApiResponseLiquidationArray` | `xarchive0/models/api_response_liquidation_array.py` |
 | `GetHyperliquidLiquidationsByUserErrorBody` | `xarchive0/errors/get_hyperliquid_liquidations_by_user_error.py` |
 | `Error` | `xarchive0/models/error.py` |
 

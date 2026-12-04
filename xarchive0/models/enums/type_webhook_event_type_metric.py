@@ -4,7 +4,7 @@ from typing import Annotated, TypeAlias
 from ...core import open_enum_validator
 
 
-class Type1(str, Enum):
+class TypeWebhookEventTypeMetric(str, Enum):
     """Value type of the metric. It decides which operators a condition on this metric may use. An ``enum`` metric lists
     its accepted values in ``values``."""
 
@@ -18,4 +18,6 @@ class Type1(str, Enum):
     __str__ = str.__str__
 
 
-Type1OrStr: TypeAlias = Annotated[Type1 | str, open_enum_validator(Type1)]
+TypeWebhookEventTypeMetricOrStr: TypeAlias = Annotated[
+    TypeWebhookEventTypeMetric | str, open_enum_validator(TypeWebhookEventTypeMetric)
+]

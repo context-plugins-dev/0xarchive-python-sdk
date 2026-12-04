@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, SdkBaseModel
-from .unions.timestamp1 import Timestamp1, Timestamp1Dict
+from .unions.timestamp_lighter_liquidation import TimestampLighterLiquidation, TimestampLighterLiquidationDict
 
 
 class LighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApi(SdkBaseModel):
@@ -14,7 +14,7 @@ class LighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApi(SdkBaseM
     symbol: str
     """Trading pair symbol"""
 
-    timestamp: Timestamp1
+    timestamp: TimestampLighterLiquidation
     """Liquidation time. By default an integer, Unix milliseconds. With ``0xArchive-Version: 2026-10-01`` an RFC 3339
     UTC string with millisecond precision, and the integer moves to ``timestamp_ms``."""
 
@@ -113,7 +113,7 @@ class LighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApi(SdkBaseM
 
 class LighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApiDict(TypedDict):
     symbol: str
-    timestamp: Timestamp1Dict
+    timestamp: TimestampLighterLiquidationDict
     timestamp_ms: NotRequired[int]
     transaction_time_us: int
     trade_id: int

@@ -4,7 +4,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, SdkBaseModel
 from .liquidation import Liquidation, LiquidationDict
-from .meta1 import Meta1, Meta1Dict
+from .meta_api_response_liquidation_array import MetaApiResponseLiquidationArray, MetaApiResponseLiquidationArrayDict
 
 
 class ApiResponseLiquidationArray(SdkBaseModel):
@@ -12,10 +12,10 @@ class ApiResponseLiquidationArray(SdkBaseModel):
 
     success: Optional[bool] = UNSET
     data: Optional[list[Liquidation]] = UNSET
-    meta: Optional[Meta1] = UNSET
+    meta: Optional[MetaApiResponseLiquidationArray] = UNSET
 
 
 class ApiResponseLiquidationArrayDict(TypedDict):
     success: NotRequired[bool]
     data: NotRequired[list[LiquidationDict]]
-    meta: NotRequired[Meta1Dict]
+    meta: NotRequired[MetaApiResponseLiquidationArrayDict]

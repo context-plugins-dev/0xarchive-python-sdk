@@ -47,7 +47,7 @@ class WebhookDelivery(SdkBaseModel):
     created_at: RFC3339DateTime
     """When the delivery was queued. A repeat delivery resets this to the moment it was requested."""
 
-    payload: Any
+    payload: dict[str, Any]
     """The event body as sent, including its ``id``, ``type``, ``schema_version``, ``observed_at`` and ``data``."""
 
 
@@ -63,4 +63,4 @@ class WebhookDeliveryDict(TypedDict):
     next_attempt_at: RFC3339DateTime
     delivered_at: NotRequired[RFC3339DateTime | None]
     created_at: RFC3339DateTime
-    payload: Any
+    payload: dict[str, Any]

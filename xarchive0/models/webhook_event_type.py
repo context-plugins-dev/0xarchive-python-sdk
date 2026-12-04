@@ -53,7 +53,7 @@ class WebhookEventType(SdkBaseModel):
     description: str
     """What the event reports and what one occurrence means."""
 
-    filters_example: Any
+    filters_example: dict[str, Any]
     """A worked example of a config for this type."""
 
     operators: dict[str, Any]
@@ -74,5 +74,5 @@ class WebhookEventTypeDict(TypedDict):
     cost_floor: CostFloorDict | None
     latency_class: LatencyClassOrStr
     description: str
-    filters_example: Any
+    filters_example: dict[str, Any]
     operators: dict[str, Any]

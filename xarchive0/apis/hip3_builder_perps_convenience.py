@@ -22,7 +22,7 @@ from ..models.api_response_coin_summary import ApiResponseCoinSummary
 from ..models.api_response_cvd_bucket_array import ApiResponseCvdBucketArray
 from ..models.api_response_price_snapshot_array import ApiResponsePriceSnapshotArray
 from ..models.enums.interval import IntervalOrStr
-from ..models.enums.interval1 import Interval1, Interval1OrStr
+from ..models.enums.interval_get_hip3_cvd import IntervalGetHip3Cvd, IntervalGetHip3CvdOrStr
 from ..server.server import Server
 
 
@@ -36,7 +36,7 @@ class Hip3BuilderPerpsConvenience:
         *,
         start: int | None = None,
         end: int | None = None,
-        interval: Interval1OrStr | None = Interval1._1H,
+        interval: IntervalGetHip3CvdOrStr | None = IntervalGetHip3Cvd._1H,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResponseCvdBucketArray:
         """Get hourly cumulative volume delta buckets for a HIP-3 builder-perp symbol. Live responses currently meter
@@ -151,7 +151,7 @@ class AsyncHip3BuilderPerpsConvenience:
         *,
         start: int | None = None,
         end: int | None = None,
-        interval: Interval1OrStr | None = Interval1._1H,
+        interval: IntervalGetHip3CvdOrStr | None = IntervalGetHip3Cvd._1H,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResponseCvdBucketArray:
         """Get hourly cumulative volume delta buckets for a HIP-3 builder-perp symbol. Live responses currently meter
@@ -263,7 +263,7 @@ class Hip3BuilderPerpsConvenienceWithRawResponse(SecuredRawResponse[RawClient, S
         *,
         start: int | None = None,
         end: int | None = None,
-        interval: Interval1OrStr | None = Interval1._1H,
+        interval: IntervalGetHip3CvdOrStr | None = IntervalGetHip3Cvd._1H,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseCvdBucketArray, GetHip3CvdErrorBody]:
         """Get hourly cumulative volume delta buckets for a HIP-3 builder-perp symbol. Live responses currently meter
@@ -286,7 +286,7 @@ class Hip3BuilderPerpsConvenienceWithRawResponse(SecuredRawResponse[RawClient, S
             query_params=[
                 param[int | None]("start", start),
                 param[int | None]("end", end),
-                param[Interval1OrStr | None]("interval", interval),
+                param[IntervalGetHip3CvdOrStr | None]("interval", interval),
             ],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[ApiResponseCvdBucketArray],
@@ -389,7 +389,7 @@ class AsyncHip3BuilderPerpsConvenienceWithRawResponse(SecuredRawResponse[AsyncRa
         *,
         start: int | None = None,
         end: int | None = None,
-        interval: Interval1OrStr | None = Interval1._1H,
+        interval: IntervalGetHip3CvdOrStr | None = IntervalGetHip3Cvd._1H,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseCvdBucketArray, GetHip3CvdErrorBody]:
         """Get hourly cumulative volume delta buckets for a HIP-3 builder-perp symbol. Live responses currently meter
@@ -412,7 +412,7 @@ class AsyncHip3BuilderPerpsConvenienceWithRawResponse(SecuredRawResponse[AsyncRa
             query_params=[
                 param[int | None]("start", start),
                 param[int | None]("end", end),
-                param[Interval1OrStr | None]("interval", interval),
+                param[IntervalGetHip3CvdOrStr | None]("interval", interval),
             ],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[ApiResponseCvdBucketArray],

@@ -13,11 +13,11 @@ from .meta0_x_archive_hip3_builder_perps_l4_order_book_api import (
 
 class V1HyperliquidHip4OrdersHistoryResponse(SdkBaseModel):
     success: Optional[bool] = UNSET
-    data: Optional[list[Any]] = UNSET
+    data: Optional[list[dict[str, Any]]] = UNSET
     meta: Optional[Meta0XArchiveHip3BuilderPerpsL4OrderBookApi] = UNSET
 
 
 class V1HyperliquidHip4OrdersHistoryResponseDict(TypedDict):
     success: NotRequired[bool]
-    data: NotRequired[list[Any]]
+    data: NotRequired[list[dict[str, Any]]]
     meta: NotRequired[Meta0XArchiveHip3BuilderPerpsL4OrderBookApiDict]

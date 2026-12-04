@@ -23,18 +23,19 @@ from .wire import text_values
 _PLACEHOLDER: Final = re.compile(r"\{([^{}]+)\}")
 
 
-def expand_template(template: str, segments: Mapping[str, tuple[str, ...]]) -> str:
+def expand_template(template: str, segments: Mapping[str, tuple[str, ...]], *, encode: bool = True) -> str:
     """Substitute every ``{placeholder}`` in ``template`` from ``segments``.
 
     Each value is the sequence of *unencoded* members its placeholder expands from. Members are
     percent-encoded with no safe characters and joined with ``,``, so a collection fills one path
     segment rather than several -- OpenAPI's ``style: simple`` with ``explode: false``, the default
-    for a path parameter, and the same rule ``headers.py`` applies to a header array.
+    for a path parameter, and the same rule ``headers.py`` applies to a header array. A server
+    variable is substituted as written, with ``encode=False``.
 
     Encoding happens per member, *before* the join, which is what keeps the two commas apart: the
     separator is written here and stays literal (a sub-delimiter under RFC 3986), while a comma
-    carried by a value is encoded to ``%2C`` along with everything else non-unreserved. A value
-    still cannot inject a path separator, for the same reason.
+    carried by a value is encoded to ``%2C`` along with everything else non-unreserved. An encoded
+    value still cannot inject a path separator, for the same reason.
 
     Any ``{name}`` is a placeholder -- the braces delimit it, so the name is not restricted to word
     characters and a kebab-case or dotted path parameter resolves like any other. A name with no
@@ -47,9 +48,10 @@ def expand_template(template: str, segments: Mapping[str, tuple[str, ...]]) -> s
     Args:
         template: The URL or path holding the ``{placeholder}`` tokens.
         segments: Each placeholder name mapped to its unencoded members.
+        encode: Whether to percent-encode each member.
 
     Returns:
-        ``template`` with every placeholder substituted, each member percent-encoded.
+        ``template`` with every placeholder substituted.
 
     Raises:
         ValueError: If ``template`` is empty, or names a placeholder ``segments`` has no entry
@@ -61,7 +63,7 @@ def expand_template(template: str, segments: Mapping[str, tuple[str, ...]]) -> s
         key = match.group(1)
         if key not in segments:
             raise ValueError(f"Missing template parameter: {key}")
-        return ",".join(quote(segment, safe="") for segment in segments[key])
+        return ",".join(quote(segment, safe="") if encode else segment for segment in segments[key])
 
     return _PLACEHOLDER.sub(replace, template)
 
@@ -73,7 +75,7 @@ def render_segments(params: Sequence[Param[Any]] | None) -> dict[str, tuple[str,
     both name the type they were declared as, so there is one rule rather than two.
 
     Members, not finished text: :func:`expand_template` owns the ``,`` join and the
-    percent-encoding, so neither is written twice and no value can inject a path separator.
+    percent-encoding, so neither is written twice and no path parameter can inject a path separator.
 
     Args:
         params: The path parameters or server variables; ``None`` is treated as none at all.
@@ -171,7 +173,7 @@ def build_url(
     Raises:
         ValueError: If a placeholder is unfilled or a parameter's value does not match its
             declared type."""
-    base = expand_template(url_template.base_url, render_segments(url_template.variables))
+    base = expand_template(url_template.base_url, render_segments(url_template.variables), encode=False)
     path = expand_template(url_template.path, render_segments(path_params))
 
     # Join on exactly one separator. Plain urljoin would be wrong here: it treats the base as a

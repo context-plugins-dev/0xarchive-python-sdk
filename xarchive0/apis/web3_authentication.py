@@ -144,7 +144,7 @@ class Web3Authentication:
             ApiError: Payment required. Response includes payment details: amount (micro-USDC), pay_to address, and
                 network. Sign and retry with payment-signature header. The existing wallet account is disabled. No
                 facilitator verification or settlement is attempted. Rate limit exceeded ``error`` is
-                ``V1Web3Subscribe402Error1 | Web3ErrorResponse | Error | RawError``."""
+                ``V1Web3Subscribe402ErrorWeb3Subscribe | Web3ErrorResponse | Error | RawError``."""
         return unwrap(
             self._with_raw_response.web3_subscribe(
                 body, payment_signature=payment_signature, request_options=request_options
@@ -288,7 +288,7 @@ class AsyncWeb3Authentication:
             ApiError: Payment required. Response includes payment details: amount (micro-USDC), pay_to address, and
                 network. Sign and retry with payment-signature header. The existing wallet account is disabled. No
                 facilitator verification or settlement is attempted. Rate limit exceeded ``error`` is
-                ``V1Web3Subscribe402Error1 | Web3ErrorResponse | Error | RawError``."""
+                ``V1Web3Subscribe402ErrorWeb3Subscribe | Web3ErrorResponse | Error | RawError``."""
         return unwrap(
             await self._with_raw_response.web3_subscribe(
                 body, payment_signature=payment_signature, request_options=request_options
@@ -451,7 +451,8 @@ class Web3AuthenticationWithRawResponse(BaseRawResponse[RawClient, Server]):
             http_method="POST",
             url_template=self._server.default("/v1/web3/subscribe"),
             headers=[
-                param[str | None]("payment-signature", payment_signature), param[UUID]("Idempotency-Key", uuid4())
+                param[str | None]("payment-signature", payment_signature),
+                param[UUID]("Idempotency-Key", uuid4()),
             ],
             body=json_body[Web3SubscribeRequest | Web3SubscribeRequestDict](body),
             decoder=json_decoder[Web3SubscribeResponse],
@@ -615,7 +616,8 @@ class AsyncWeb3AuthenticationWithRawResponse(BaseRawResponse[AsyncRawClient, Ser
             http_method="POST",
             url_template=self._server.default("/v1/web3/subscribe"),
             headers=[
-                param[str | None]("payment-signature", payment_signature), param[UUID]("Idempotency-Key", uuid4())
+                param[str | None]("payment-signature", payment_signature),
+                param[UUID]("Idempotency-Key", uuid4()),
             ],
             body=json_body[Web3SubscribeRequest | Web3SubscribeRequestDict](body),
             decoder=async_json_decoder[Web3SubscribeResponse],

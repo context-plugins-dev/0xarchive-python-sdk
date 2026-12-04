@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-from typing import TypeAlias
+from typing import Annotated, TypeAlias
 
-from ...core import RFC3339DateTime
+from pydantic import Field
 
-TimestampModel: TypeAlias = int | RFC3339DateTime
+from ...core import RFC3339DateTime, Unknown
 
-TimestampModelDict: TypeAlias = int | RFC3339DateTime
+TimestampModel: TypeAlias = Annotated[RFC3339DateTime | int | Unknown, Field(union_mode="left_to_right")]
+
+TimestampModelDict: TypeAlias = RFC3339DateTime | int

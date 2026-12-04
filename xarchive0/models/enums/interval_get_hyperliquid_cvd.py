@@ -4,7 +4,7 @@ from typing import Annotated, TypeAlias
 from ...core import open_enum_validator
 
 
-class Interval1(str, Enum):
+class IntervalGetHyperliquidCvd(str, Enum):
     _1H = "1h"
     _4H = "4h"
     _1D = "1d"
@@ -13,4 +13,6 @@ class Interval1(str, Enum):
     __str__ = str.__str__
 
 
-Interval1OrStr: TypeAlias = Annotated[Interval1 | str, open_enum_validator(Interval1)]
+IntervalGetHyperliquidCvdOrStr: TypeAlias = Annotated[
+    IntervalGetHyperliquidCvd | str, open_enum_validator(IntervalGetHyperliquidCvd)
+]

@@ -94,9 +94,9 @@ class PageState(Generic[PayloadT]):
     """Moves by a 1-based page number.
 
     The next page is the current page (``None`` counts as ``1``) plus one. The walk stops, in this order: when
-    the current page has reached ``total_pages``; when ``has_more`` returns ``False``; when the page was empty;
-    or when there is no total and the page has fewer items than ``limit``. If ``has_more`` returns ``True``,
-    the walk continues and the last two rules are skipped. The page's size is ``item_count``, which the loop
+    the current page has reached ``total_pages``; or when ``has_more`` returns ``False``. If ``has_more``
+    returns ``True``, or the response states ``total_pages``, the walk continues. With neither, it stops when
+    the page was empty or has fewer items than ``limit``. The page's size is ``item_count``, which the loop
     reads through ``items_selector``."""
 
     page: int | None
@@ -113,9 +113,11 @@ class PageState(Generic[PayloadT]):
         has_more = self.has_more(payload, headers) if self.has_more is not None else None
         if isinstance(has_more, bool):
             return replace(self, page=current_page + 1) if has_more else None
+        if isinstance(total_pages, int):
+            return replace(self, page=current_page + 1)
         if item_count == 0:
             return None
-        if not isinstance(total_pages, int) and self.limit is not None and item_count < self.limit:
+        if self.limit is not None and item_count < self.limit:
             return None
         return replace(self, page=current_page + 1)
 

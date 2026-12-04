@@ -10,7 +10,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/hyperliquid/hip3/cvd/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_hip3_cvd(symbol: str, *, start: int | None = None, end: int | None = None, interval: Interval1OrStr | None = Interval1._1H, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_hip3_cvd(symbol: str, *, start: int | None = None, end: int | None = None, interval: IntervalGetHip3CvdOrStr | None = IntervalGetHip3Cvd._1H, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `start` — query · `end` — query · `interval` — query
 - **Returns (parsed)**: `ApiResponseCvdBucketArray`
@@ -20,7 +20,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 | Type | Source |
 | --- | --- |
-| `Interval1OrStr` | `xarchive0/models/enums/interval1.py` |
+| `IntervalGetHip3CvdOrStr` | `xarchive0/models/enums/interval_get_hip3_cvd.py` |
 | `ApiResponseCvdBucketArray` | `xarchive0/models/api_response_cvd_bucket_array.py` |
 | `GetHip3CvdErrorBody` | `xarchive0/errors/get_hip3_cvd_error.py` |
 | `Error` | `xarchive0/models/error.py` |

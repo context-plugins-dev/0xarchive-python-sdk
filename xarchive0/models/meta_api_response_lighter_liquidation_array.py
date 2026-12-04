@@ -7,7 +7,7 @@ from typing_extensions import NotRequired, TypedDict
 from ..core import UNSET, Optional, OptionalNullable, SdkBaseModel
 
 
-class Meta10XArchiveLighterLiquidationsApi(SdkBaseModel):
+class MetaApiResponseLighterLiquidationArray(SdkBaseModel):
     count: Optional[int] = UNSET
     """Number of records returned"""
 
@@ -18,7 +18,7 @@ class Meta10XArchiveLighterLiquidationsApi(SdkBaseModel):
     """Unique request ID for support"""
 
 
-class Meta10XArchiveLighterLiquidationsApiDict(TypedDict):
+class MetaApiResponseLighterLiquidationArrayDict(TypedDict):
     count: NotRequired[int]
     next_cursor: NotRequired[str | None]
     request_id: NotRequired[UUID]

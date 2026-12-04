@@ -32,7 +32,7 @@ class WebhookDeliveryEnvelope(SdkBaseModel):
     late: Optional[bool] = UNSET
     """True when ``late_ms`` exceeds ten minutes. Absent where ``late_ms`` is absent."""
 
-    data: Any
+    data: dict[str, Any]
     """Event payload. Its fields are the metrics the catalog declares for the event type."""
 
 
@@ -43,4 +43,4 @@ class WebhookDeliveryEnvelopeDict(TypedDict):
     observed_at: RFC3339DateTime
     late_ms: NotRequired[int | None]
     late: NotRequired[bool]
-    data: Any
+    data: dict[str, Any]

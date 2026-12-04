@@ -29,9 +29,7 @@ from ..errors.get_hyperliquid_liquidations_error import (
     GetHyperliquidLiquidationsErrorBody,
     get_hyperliquid_liquidations_error_mapper,
 )
-from ..models.api_response_liquidation_array0_x_archive_hyperliquid_liquidations_api import (
-    ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi,
-)
+from ..models.api_response_liquidation_array import ApiResponseLiquidationArray
 from ..models.api_response_liquidation_levels import ApiResponseLiquidationLevels
 from ..models.api_response_liquidation_levels_history import ApiResponseLiquidationLevelsHistory
 from ..models.enums.side0_x_archive_hip3_liquidations_api import Side0XArchiveHip3LiquidationsApiOrStr
@@ -147,7 +145,7 @@ class HyperliquidLiquidations:
         cursor: str | None = None,
         limit: int | None = 100,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi:
+    ) -> ApiResponseLiquidationArray:
         """Get historical liquidation events for a coin. The observed global floor is July 27, 2025; exact starts vary
         by symbol.
 
@@ -181,7 +179,7 @@ class HyperliquidLiquidations:
         cursor: str | None = None,
         limit: int | None = 100,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi:
+    ) -> ApiResponseLiquidationArray:
         """Get historical liquidation events for a specific user address. Returns liquidations where the user was the
         liquidated party. The observed global floor is July 27, 2025; exact starts vary by symbol.
 
@@ -320,7 +318,7 @@ class AsyncHyperliquidLiquidations:
         cursor: str | None = None,
         limit: int | None = 100,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi:
+    ) -> ApiResponseLiquidationArray:
         """Get historical liquidation events for a coin. The observed global floor is July 27, 2025; exact starts vary
         by symbol.
 
@@ -354,7 +352,7 @@ class AsyncHyperliquidLiquidations:
         cursor: str | None = None,
         limit: int | None = 100,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi:
+    ) -> ApiResponseLiquidationArray:
         """Get historical liquidation events for a specific user address. Returns liquidations where the user was the
         liquidated party. The observed global floor is July 27, 2025; exact starts vary by symbol.
 
@@ -499,7 +497,7 @@ class HyperliquidLiquidationsWithRawResponse(SecuredRawResponse[RawClient, Serve
         cursor: str | None = None,
         limit: int | None = 100,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, GetHyperliquidLiquidationsErrorBody]:
+    ) -> ApiResult[ApiResponseLiquidationArray, GetHyperliquidLiquidationsErrorBody]:
         """Get historical liquidation events for a coin. The observed global floor is July 27, 2025; exact starts vary
         by symbol.
 
@@ -525,7 +523,7 @@ class HyperliquidLiquidationsWithRawResponse(SecuredRawResponse[RawClient, Serve
                 param[int | None]("limit", limit),
             ],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi],
+            decoder=json_decoder[ApiResponseLiquidationArray],
             error_mapper=get_hyperliquid_liquidations_error_mapper,
             request_options=request_options,
         )
@@ -540,9 +538,7 @@ class HyperliquidLiquidationsWithRawResponse(SecuredRawResponse[RawClient, Serve
         cursor: str | None = None,
         limit: int | None = 100,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, GetHyperliquidLiquidationsByUserErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseLiquidationArray, GetHyperliquidLiquidationsByUserErrorBody]:
         """Get historical liquidation events for a specific user address. Returns liquidations where the user was the
         liquidated party. The observed global floor is July 27, 2025; exact starts vary by symbol.
 
@@ -570,7 +566,7 @@ class HyperliquidLiquidationsWithRawResponse(SecuredRawResponse[RawClient, Serve
                 param[int | None]("limit", limit),
             ],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi],
+            decoder=json_decoder[ApiResponseLiquidationArray],
             error_mapper=get_hyperliquid_liquidations_by_user_error_mapper,
             request_options=request_options,
         )
@@ -691,7 +687,7 @@ class AsyncHyperliquidLiquidationsWithRawResponse(SecuredRawResponse[AsyncRawCli
         cursor: str | None = None,
         limit: int | None = 100,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, GetHyperliquidLiquidationsErrorBody]:
+    ) -> ApiResult[ApiResponseLiquidationArray, GetHyperliquidLiquidationsErrorBody]:
         """Get historical liquidation events for a coin. The observed global floor is July 27, 2025; exact starts vary
         by symbol.
 
@@ -717,7 +713,7 @@ class AsyncHyperliquidLiquidationsWithRawResponse(SecuredRawResponse[AsyncRawCli
                 param[int | None]("limit", limit),
             ],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi],
+            decoder=async_json_decoder[ApiResponseLiquidationArray],
             error_mapper=get_hyperliquid_liquidations_error_mapper,
             request_options=request_options,
         )
@@ -732,9 +728,7 @@ class AsyncHyperliquidLiquidationsWithRawResponse(SecuredRawResponse[AsyncRawCli
         cursor: str | None = None,
         limit: int | None = 100,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, GetHyperliquidLiquidationsByUserErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseLiquidationArray, GetHyperliquidLiquidationsByUserErrorBody]:
         """Get historical liquidation events for a specific user address. Returns liquidations where the user was the
         liquidated party. The observed global floor is July 27, 2025; exact starts vary by symbol.
 
@@ -762,7 +756,7 @@ class AsyncHyperliquidLiquidationsWithRawResponse(SecuredRawResponse[AsyncRawCli
                 param[int | None]("limit", limit),
             ],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi],
+            decoder=async_json_decoder[ApiResponseLiquidationArray],
             error_mapper=get_hyperliquid_liquidations_by_user_error_mapper,
             request_options=request_options,
         )

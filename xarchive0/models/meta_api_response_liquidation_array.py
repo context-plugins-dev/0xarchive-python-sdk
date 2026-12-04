@@ -5,7 +5,7 @@ from typing_extensions import NotRequired, TypedDict
 from ..core import UNSET, Optional, OptionalNullable, SdkBaseModel
 
 
-class Meta0XArchiveHyperliquidLiquidationsApi(SdkBaseModel):
+class MetaApiResponseLiquidationArray(SdkBaseModel):
     count: Optional[int] = UNSET
     """Number of records returned"""
 
@@ -13,6 +13,6 @@ class Meta0XArchiveHyperliquidLiquidationsApi(SdkBaseModel):
     """Cursor for pagination (format: timestamp_tradeId)"""
 
 
-class Meta0XArchiveHyperliquidLiquidationsApiDict(TypedDict):
+class MetaApiResponseLiquidationArrayDict(TypedDict):
     count: NotRequired[int]
     next_cursor: NotRequired[str | None]

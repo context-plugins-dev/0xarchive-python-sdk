@@ -14,8 +14,8 @@ the stderr fallback, a handler that prints a record only where no other handler 
 The options are caller input and are validated once, at the client. What is written, and when, is
 the business of one object, :class:`HttpLog`: ``execute`` opens one per call and reports a call that
 ends in an exception (but not a body its decoder or mapper rejects), the callable that builds and sends
-an attempt reports each request to it, and the retry loop reports each response head and each retry. A
-token-endpoint request is logged like any other, because it runs through the same loop."""
+an attempt reports each request to it, and the retry loop reports each response head, each retry and the one
+401 re-send. A token-endpoint request is logged like any other, because it runs through the same loop."""
 
 from __future__ import annotations
 
@@ -189,16 +189,17 @@ LoggingOptionsOrDict: TypeAlias = LoggingOptions | LoggingOptionsDict
 
 @dataclass(slots=True, kw_only=True)
 class HttpLog:
-    """One call's log scope: the attempt it last reported, and the four events that write its records.
+    """One call's log scope: the attempt it last reported, and the five events that write its records.
 
     ``execute`` opens one per call and reports a call that ends in an exception (:meth:`failed`), except a body its
     decoder or mapper rejects; the callable that builds and sends an attempt reports each request
     (:meth:`request_sending`); the retry loop reports each response
-    head, saying whether it is a success (:meth:`response_received`, which keeps no status rule of its own), and
-    each retry (:meth:`retrying`). It is mutable for one reason: it remembers the method, the printable URL and the
-    attempt count, so the loop never holds a request. Every record first asks :meth:`_is_enabled_for`, and a dump or
-    the body adds its own flag; the call's ``log_level_override`` is a floor that silences and never turns a dump on
-    (ADR-0068). The masking rules live in ``_internal/redaction.py``."""
+    head, saying whether it is a success (:meth:`response_received`, which keeps no status rule of its own), each
+    retry (:meth:`retrying`) and the one 401 re-send (:meth:`reauthenticating`). It is mutable for one reason: it
+    remembers the method, the printable URL and the attempt count, so the loop never holds a request. Every record
+    first asks :meth:`_is_enabled_for`, and a dump or the body adds its own flag; the call's ``log_level_override``
+    is a floor that silences and never turns a dump on (ADR-0068). The masking rules live in
+    ``_internal/redaction.py``."""
 
     options: LoggingOptions
     log_level_override: int | None
@@ -355,7 +356,10 @@ class HttpLog:
                 extra=header_fields,
             )
 
-    def retrying(self, *, max_retries: int, delay: float, reason: int | BaseException) -> None:
+    def retrying(self, *, attempt: int, max_retries: int, delay: float, reason: int | BaseException) -> None:
+        """Report a retry about to be taken: ``attempt`` counts retries, not sends, so it never passes ``max_retries``.
+
+        The 401 re-send is not a retry and writes :meth:`reauthenticating` instead."""
         if not self._is_enabled_for(logging.WARNING):
             return
 
@@ -366,7 +370,7 @@ class HttpLog:
         fields: dict[str, object] = {
             "http.request.method": self.method,
             "url.full": self.url,
-            "attempt": self.attempts,
+            "attempt": attempt,
             "max_retries": max_retries,
             "delay_seconds": delay,
             "reason": reason_text,
@@ -381,6 +385,21 @@ class HttpLog:
             fields,
             exc_info=error,
             extra=fields,
+        )
+
+    def reauthenticating(self) -> None:
+        """Report the one 401 re-send: the rejected token was dropped, and the call goes out again with a new one.
+
+        A line of its own and never a retry: the re-send spends none, so it carries no ``attempt``. The .NET SDK writes
+        the same line."""
+        if not self._is_enabled_for(logging.WARNING):
+            return
+
+        fields: dict[str, object] = {"http.request.method": self.method, "url.full": self.url}
+        if self.attempts > 1:
+            fields["http.request.resend_count"] = self.attempts - 1
+        logger.warning(
+            "HTTP %(http.request.method)s %(url.full)s re-authenticating after 401 Unauthorized", fields, extra=fields
         )
 
     def failed(self, error: BaseException) -> None:

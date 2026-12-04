@@ -6,9 +6,9 @@ from ..core import UNSET, Optional, SdkBaseModel
 from .payment import Payment, PaymentDict
 
 
-class V1Web3Subscribe402Error1(SdkBaseModel):
+class V1Web3Subscribe402ErrorWeb3Subscribe(SdkBaseModel):
     payment: Optional[Payment] = UNSET
 
 
-class V1Web3Subscribe402Error1Dict(TypedDict):
+class V1Web3Subscribe402ErrorWeb3SubscribeDict(TypedDict):
     payment: NotRequired[PaymentDict]

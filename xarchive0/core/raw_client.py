@@ -199,7 +199,7 @@ class RawClient(BaseRawClient[HttpClient]):
         hooks = (*_coerce_hooks(self.hooks), *_coerce_hooks(options.hooks))
         hook_context = HookContext(method=http_method, url=url, request_options=options)
 
-        def send() -> HttpResponse:
+        def send() -> tuple[HttpRequest, HttpResponse]:
             try:
                 auth = auth_scheme.apply()
             except Exception as error:
@@ -225,7 +225,7 @@ class RawClient(BaseRawClient[HttpClient]):
             for hook in hooks:
                 request = hook.before_request(request, hook_context)
             log.request_sending(request)
-            return self.http_client.send(request)
+            return request, self.http_client.send(request)
 
         try:
             response = self._attempt_send(
@@ -298,7 +298,7 @@ class RawClient(BaseRawClient[HttpClient]):
         auth_scheme: AuthScheme,
         retry_options: RetryOptions,
         is_retryable: bool,
-        send: Callable[[], HttpResponse],
+        send: Callable[[], tuple[HttpRequest, HttpResponse]],
         log: HttpLog,
         hooks: Sequence[SdkHook],
         hook_context: HookContext,
@@ -314,11 +314,16 @@ class RawClient(BaseRawClient[HttpClient]):
         invalidation or a hook after them raises -- a log handler, the caller's scheme or a hook --
         the response is closed before the exception leaves. The retry line is written after
         the discarded response is closed and before the wait, so nothing a log handler does there can
-        hold a connection. A 401 invalidates the scheme's cache per attempt but is not retried under
-        the shipped defaults.
+        hold a connection.
+
+        A 401 asks the scheme, once, to drop the token the attempt carried. Where it answers ``True`` and the
+        body is replayable, the request is sent again -- once per call, without a wait or a spent retry,
+        whatever ``max_retries`` and the method gate say, and is logged as a line of its own, never as a retry. Every
+        other retry counts against the one ``max_retries``, so a call is sent at most ``max_retries + 2`` times -- the
+        .NET SDK's rule.
 
         Args:
-            auth_scheme: The scheme this operation declares; invalidated where the server answers 401.
+            auth_scheme: The scheme this operation declares; asked to drop the rejected token on a 401.
             retry_options: The policy in force for this call, per-call terms already merged.
             is_retryable: Whether this request may be repeated at all -- the method gate and the
                 body's replayability, folded once per call since neither changes between attempts.
@@ -334,9 +339,11 @@ class RawClient(BaseRawClient[HttpClient]):
         Raises:
             SdkConnectionError: The transport's own, from the last attempt, once every gate has refused;
                 it names the call already, so ``execute`` logs it and lets it pass."""
-        for retries_taken in range(retry_options.max_retries + 1):
+        retries_taken = 0
+        is_reauthenticated = False
+        while True:
             try:
-                response = send()
+                request, response = send()
             except SdkConnectionError as error:
                 # No response arrived, so there is nothing to close. The one shape transport owes for a failed
                 # send, whichever library moved the bytes, and a timeout is its leaf, so the same gates read it.
@@ -344,8 +351,14 @@ class RawClient(BaseRawClient[HttpClient]):
                 if retries_taken >= retry_options.max_retries or not is_retryable:
                     raise
                 wait_seconds = backoff_seconds(retries_taken, retry_options)
+                retries_taken += 1
                 # ``__cause__`` may be None where a custom transport chained nothing.
-                log.retrying(max_retries=retry_options.max_retries, delay=wait_seconds, reason=error.__cause__ or error)
+                log.retrying(
+                    attempt=retries_taken,
+                    max_retries=retry_options.max_retries,
+                    delay=wait_seconds,
+                    reason=error.__cause__ or error,
+                )
                 time.sleep(wait_seconds)
                 continue
 
@@ -355,10 +368,11 @@ class RawClient(BaseRawClient[HttpClient]):
             # hooks -- while the response is open; one that raises must not leave the connection held. The hooks
             # run after the response line and the 401 check, on every attempt, so a hook that raises cannot keep a
             # stale credential cached. The line and the check read the transport's response: what the server sent.
+            is_token_invalidated = False
             try:
                 log.response_received(status_code, dict(response.headers), is_success=200 <= status_code < 300)
                 if status_code == 401:
-                    invalidate(auth_scheme)
+                    is_token_invalidated = invalidate(auth_scheme, request.headers.get("authorization"))
                 for hook in hooks:
                     response = hook.after_response(response, hook_context)
             except BaseException:
@@ -368,6 +382,19 @@ class RawClient(BaseRawClient[HttpClient]):
 
             # From here on, the response the hooks handed back: the gate, Retry-After and the result read it.
             status_code, response_headers = response.status_code, dict(response.headers)
+
+            # The 401 re-send: once per call, no wait, no retry spent, whatever max_retries and the method gate say.
+            # Only for a token the SDK issued and a body that can be replayed, asked of the request that went out.
+            if (
+                status_code == 401
+                and is_token_invalidated
+                and not is_reauthenticated
+                and is_retryable_body(request.body)
+            ):
+                is_reauthenticated = True
+                response.close()
+                log.reauthenticating()
+                continue
 
             if not (
                 is_retryable
@@ -385,10 +412,11 @@ class RawClient(BaseRawClient[HttpClient]):
 
             # Closed before the retry line and the wait, so neither can hold a connection.
             response.close()
-            log.retrying(max_retries=retry_options.max_retries, delay=wait_seconds, reason=status_code)
+            retries_taken += 1
+            log.retrying(
+                attempt=retries_taken, max_retries=retry_options.max_retries, delay=wait_seconds, reason=status_code
+            )
             time.sleep(wait_seconds)
-
-        raise AssertionError("the retry loop ended without a response to shape")
 
 
 @dataclass(frozen=True, slots=True)
@@ -477,7 +505,7 @@ class AsyncRawClient(BaseRawClient[AsyncHttpClient]):
         hooks = (*_async_coerce_hooks(self.hooks), *_async_coerce_hooks(options.hooks))
         hook_context = AsyncHookContext(method=http_method, url=url, request_options=options)
 
-        async def send() -> AsyncHttpResponse:
+        async def send() -> tuple[HttpRequest, AsyncHttpResponse]:
             try:
                 auth = await resolve_auth(auth_scheme)
             except Exception as error:
@@ -503,7 +531,7 @@ class AsyncRawClient(BaseRawClient[AsyncHttpClient]):
             for hook in hooks:
                 request = await hook.before_request(request, hook_context)
             log.request_sending(request)
-            return await self.http_client.send(request)
+            return request, await self.http_client.send(request)
 
         try:
             response = await self._attempt_send(
@@ -576,7 +604,7 @@ class AsyncRawClient(BaseRawClient[AsyncHttpClient]):
         auth_scheme: AsyncAuthScheme,
         retry_options: RetryOptions,
         is_retryable: bool,
-        send: Callable[[], Awaitable[AsyncHttpResponse]],
+        send: Callable[[], Awaitable[tuple[HttpRequest, AsyncHttpResponse]]],
         log: HttpLog,
         hooks: Sequence[AsyncSdkHook],
         hook_context: AsyncHookContext,
@@ -586,9 +614,11 @@ class AsyncRawClient(BaseRawClient[AsyncHttpClient]):
         Four things differ: ``send`` is awaited, the close is ``aclose``, the wait is
         ``asyncio.sleep``, so it yields the event loop instead of blocking it, and a hook's
         ``after_response`` is awaited."""
-        for retries_taken in range(retry_options.max_retries + 1):
+        retries_taken = 0
+        is_reauthenticated = False
+        while True:
             try:
-                response = await send()
+                request, response = await send()
             except SdkConnectionError as error:
                 # No response arrived, so there is nothing to close. The one shape transport owes for a failed
                 # send, whichever library moved the bytes, and a timeout is its leaf, so the same gates read it.
@@ -596,8 +626,14 @@ class AsyncRawClient(BaseRawClient[AsyncHttpClient]):
                 if retries_taken >= retry_options.max_retries or not is_retryable:
                     raise
                 wait_seconds = backoff_seconds(retries_taken, retry_options)
+                retries_taken += 1
                 # ``__cause__`` may be None where a custom transport chained nothing.
-                log.retrying(max_retries=retry_options.max_retries, delay=wait_seconds, reason=error.__cause__ or error)
+                log.retrying(
+                    attempt=retries_taken,
+                    max_retries=retry_options.max_retries,
+                    delay=wait_seconds,
+                    reason=error.__cause__ or error,
+                )
                 await asyncio.sleep(wait_seconds)
                 continue
 
@@ -607,10 +643,11 @@ class AsyncRawClient(BaseRawClient[AsyncHttpClient]):
             # hooks -- while the response is open; one that raises must not leave the connection held. The hooks
             # run after the response line and the 401 check, on every attempt, so a hook that raises cannot keep a
             # stale credential cached. The line and the check read the transport's response: what the server sent.
+            is_token_invalidated = False
             try:
                 log.response_received(status_code, dict(response.headers), is_success=200 <= status_code < 300)
                 if status_code == 401:
-                    invalidate(auth_scheme)
+                    is_token_invalidated = invalidate(auth_scheme, request.headers.get("authorization"))
                 for hook in hooks:
                     response = await hook.after_response(response, hook_context)
             except BaseException:
@@ -620,6 +657,18 @@ class AsyncRawClient(BaseRawClient[AsyncHttpClient]):
 
             # From here on, the response the hooks handed back: the gate, Retry-After and the result read it.
             status_code, response_headers = response.status_code, dict(response.headers)
+
+            # See the synchronous loop: one re-send, outside the budget, for a token the SDK issued.
+            if (
+                status_code == 401
+                and is_token_invalidated
+                and not is_reauthenticated
+                and is_retryable_body(request.body)
+            ):
+                is_reauthenticated = True
+                await response.aclose()
+                log.reauthenticating()
+                continue
 
             if not (
                 is_retryable
@@ -637,10 +686,11 @@ class AsyncRawClient(BaseRawClient[AsyncHttpClient]):
 
             # Closed before the retry line and the wait, so neither can hold a connection.
             await response.aclose()
-            log.retrying(max_retries=retry_options.max_retries, delay=wait_seconds, reason=status_code)
+            retries_taken += 1
+            log.retrying(
+                attempt=retries_taken, max_retries=retry_options.max_retries, delay=wait_seconds, reason=status_code
+            )
             await asyncio.sleep(wait_seconds)
-
-        raise AssertionError("the retry loop ended without a response to shape")
 
 
 RawClientT = TypeVar("RawClientT", bound=RawClient | AsyncRawClient)

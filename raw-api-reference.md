@@ -609,7 +609,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 </details>
 
 <details>
-<summary><code>def list_incidents(*, status: Status3OrStr | None = None, exchange: str | None = None, since: int | None = None, limit: int | None = 20, offset: int | None = 0, request_options: RequestOptionsOrDict | None = None) -> ApiResult[IncidentsResponse, ListIncidentsErrorBody]</code></summary>
+<summary><code>def list_incidents(*, status: StatusOpenOrStr | None = None, exchange: str | None = None, since: int | None = None, limit: int | None = 20, offset: int | None = 0, request_options: RequestOptionsOrDict | None = None) -> ApiResult[IncidentsResponse, ListIncidentsErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -661,7 +661,7 @@ match result:
 
 | Name | Type | Description |
 | --- | --- | --- |
-| <code>status</code> | <code>[Status3OrStr](xarchive0/models/enums/status3.py) \| None</code> | Filter by incident status<br>**Default**: <code>None</code> |
+| <code>status</code> | <code>[StatusOpenOrStr](xarchive0/models/enums/status_open.py) \| None</code> | Filter by incident status<br>**Default**: <code>None</code> |
 | <code>exchange</code> | <code>str \| None</code> | Filter by exchange<br>**Default**: <code>None</code> |
 | <code>since</code> | <code>int \| None</code> | Only show incidents starting after this timestamp (Unix ms)<br>**Default**: <code>None</code> |
 | <code>limit</code> | <code>int \| None</code> | Maximum results per page (default: 20, max: 100)<br>**Default**: <code>20</code> |
@@ -1348,7 +1348,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 > Source: [Hip3BuilderPerpsConvenience](xarchive0/apis/hip3_builder_perps_convenience.py)
 
 <details>
-<summary><code>def get_hip3_cvd(symbol: str, *, start: int | None = None, end: int | None = None, interval: Interval1OrStr | None = Interval1._1H, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseCvdBucketArray, GetHip3CvdErrorBody]</code></summary>
+<summary><code>def get_hip3_cvd(symbol: str, *, start: int | None = None, end: int | None = None, interval: IntervalGetHip3CvdOrStr | None = IntervalGetHip3Cvd._1H, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseCvdBucketArray, GetHip3CvdErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -1403,7 +1403,7 @@ match result:
 | <code>symbol</code> | <code>str</code> | HIP-3 symbol with builder prefix. Case-sensitive. |
 | <code>start</code> | <code>int \| None</code> | Start timestamp in Unix milliseconds. Defaults depend on the route family.<br>**Default**: <code>None</code> |
 | <code>end</code> | <code>int \| None</code> | End timestamp in Unix milliseconds. Defaults to now.<br>**Default**: <code>None</code> |
-| <code>interval</code> | <code>[Interval1OrStr](xarchive0/models/enums/interval1.py) \| None</code> | Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.<br>**Default**: <code>Interval1._1H</code> |
+| <code>interval</code> | <code>[IntervalGetHip3CvdOrStr](xarchive0/models/enums/interval_get_hip3_cvd.py) \| None</code> | Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.<br>**Default**: <code>IntervalGetHip3Cvd._1H</code> |
 | <code>request_options</code> | <code>[RequestOptionsOrDict](xarchive0/core/request_options.py) \| None</code> | Per-call overrides for this one request, such as a timeout, extra headers, or its retry count and statuses. |
 
 </dd>
@@ -3723,7 +3723,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 </details>
 
 <details>
-<summary><code>def get_hip3_market_positions(symbol: str, *, hour: int | None = None, side: Side2OrStr | None = None, min_value: float | None = None, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseMarketPositionArray, GetHip3MarketPositionsErrorBody]</code></summary>
+<summary><code>def get_hip3_market_positions(symbol: str, *, hour: int | None = None, side: SideLongOrStr | None = None, min_value: float | None = None, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseMarketPositionArray, GetHip3MarketPositionsErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -3781,7 +3781,7 @@ match result:
 | --- | --- | --- |
 | <code>symbol</code> | <code>str</code> | HIP-3 symbol in `dex:COIN` form (e.g. xyz:TSLA). |
 | <code>hour</code> | <code>int \| None</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot.<br>**Default**: <code>None</code> |
-| <code>side</code> | <code>[Side2OrStr](xarchive0/models/enums/side2.py) \| None</code> | Only long or only short positions.<br>**Default**: <code>None</code> |
+| <code>side</code> | <code>[SideLongOrStr](xarchive0/models/enums/side_long.py) \| None</code> | Only long or only short positions.<br>**Default**: <code>None</code> |
 | <code>min_value</code> | <code>float \| None</code> | Only positions worth at least this much in USD.<br>**Default**: <code>None</code> |
 | <code>limit</code> | <code>int \| None</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: <code>100</code> |
 | <code>cursor</code> | <code>str \| None</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Keep every other parameter unchanged.<br>**Default**: <code>None</code> |
@@ -7030,7 +7030,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 > Source: [HyperliquidConvenience](xarchive0/apis/hyperliquid_convenience.py)
 
 <details>
-<summary><code>def get_hyperliquid_cvd(symbol: str, *, start: int | None = None, end: int | None = None, interval: Interval1OrStr | None = Interval1._1H, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseCvdBucketArray, GetHyperliquidCvdErrorBody]</code></summary>
+<summary><code>def get_hyperliquid_cvd(symbol: str, *, start: int | None = None, end: int | None = None, interval: IntervalGetHyperliquidCvdOrStr | None = IntervalGetHyperliquidCvd._1H, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseCvdBucketArray, GetHyperliquidCvdErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -7085,7 +7085,7 @@ match result:
 | <code>symbol</code> | <code>str</code> | Trading pair symbol (e.g., BTC, ETH) |
 | <code>start</code> | <code>int \| None</code> | Start timestamp in Unix milliseconds. Defaults depend on the route family.<br>**Default**: <code>None</code> |
 | <code>end</code> | <code>int \| None</code> | End timestamp in Unix milliseconds. Defaults to now.<br>**Default**: <code>None</code> |
-| <code>interval</code> | <code>[Interval1OrStr](xarchive0/models/enums/interval1.py) \| None</code> | Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.<br>**Default**: <code>Interval1._1H</code> |
+| <code>interval</code> | <code>[IntervalGetHyperliquidCvdOrStr](xarchive0/models/enums/interval_get_hyperliquid_cvd.py) \| None</code> | Aggregation interval. Supported public buckets are 1h, 4h, 1d, and 1w.<br>**Default**: <code>IntervalGetHyperliquidCvd._1H</code> |
 | <code>request_options</code> | <code>[RequestOptionsOrDict](xarchive0/core/request_options.py) \| None</code> | Per-call overrides for this one request, such as a timeout, extra headers, or its retry count and statuses. |
 
 </dd>
@@ -8568,7 +8568,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 </details>
 
 <details>
-<summary><code>def get_hyperliquid_liquidations(symbol: str, *, start: int | None = None, end: int | None = None, cursor: str | None = None, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, GetHyperliquidLiquidationsErrorBody]</code></summary>
+<summary><code>def get_hyperliquid_liquidations(symbol: str, *, start: int | None = None, end: int | None = None, cursor: str | None = None, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseLiquidationArray, GetHyperliquidLiquidationsErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -8594,7 +8594,7 @@ Get historical liquidation events for a coin. The observed global floor is July 
 result = client.hyperliquid_liquidations.with_raw_response.get_hyperliquid_liquidations("BTC")
 match result:
     case Success(payload=payload):
-        ...  # TODO: Handle 'payload' of type ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi
+        ...  # TODO: Handle 'payload' of type ApiResponseLiquidationArray
     case Failure(error=error):
         ...  # TODO: Handle 'error' of type GetHyperliquidLiquidationsErrorBody
 ```
@@ -8605,7 +8605,7 @@ match result:
 result = await async_client.hyperliquid_liquidations.with_raw_response.get_hyperliquid_liquidations("BTC")
 match result:
     case Success(payload=payload):
-        ...  # TODO: Handle 'payload' of type ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi
+        ...  # TODO: Handle 'payload' of type ApiResponseLiquidationArray
     case Failure(error=error):
         ...  # TODO: Handle 'error' of type GetHyperliquidLiquidationsErrorBody
 ```
@@ -8635,9 +8635,9 @@ match result:
 <dl>
 <dd>
 
-**Returns**: <code>[ApiResult](xarchive0/core/results.py)&#91;[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi](xarchive0/models/api_response_liquidation_array0_x_archive_hyperliquid_liquidations_api.py), [GetHyperliquidLiquidationsErrorBody](xarchive0/errors/get_hyperliquid_liquidations_error.py)&#93;</code>
+**Returns**: <code>[ApiResult](xarchive0/core/results.py)&#91;[ApiResponseLiquidationArray](xarchive0/models/api_response_liquidation_array.py), [GetHyperliquidLiquidationsErrorBody](xarchive0/errors/get_hyperliquid_liquidations_error.py)&#93;</code>
 
-**On `Success`**: `payload` is <code>[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi](xarchive0/models/api_response_liquidation_array0_x_archive_hyperliquid_liquidations_api.py)</code> -- Liquidation events
+**On `Success`**: `payload` is <code>[ApiResponseLiquidationArray](xarchive0/models/api_response_liquidation_array.py)</code> -- Liquidation events
 
 **On `Failure`**: `error` is <code>[GetHyperliquidLiquidationsErrorBody](xarchive0/errors/get_hyperliquid_liquidations_error.py)</code>
 
@@ -8657,7 +8657,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 </details>
 
 <details>
-<summary><code>def get_hyperliquid_liquidations_by_user(user: str, *, start: int | None = None, end: int | None = None, symbol: str | None = None, cursor: str | None = None, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi, GetHyperliquidLiquidationsByUserErrorBody]</code></summary>
+<summary><code>def get_hyperliquid_liquidations_by_user(user: str, *, start: int | None = None, end: int | None = None, symbol: str | None = None, cursor: str | None = None, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseLiquidationArray, GetHyperliquidLiquidationsByUserErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -8685,7 +8685,7 @@ result = client.hyperliquid_liquidations.with_raw_response.get_hyperliquid_liqui
 )
 match result:
     case Success(payload=payload):
-        ...  # TODO: Handle 'payload' of type ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi
+        ...  # TODO: Handle 'payload' of type ApiResponseLiquidationArray
     case Failure(error=error):
         ...  # TODO: Handle 'error' of type GetHyperliquidLiquidationsByUserErrorBody
 ```
@@ -8698,7 +8698,7 @@ result = await async_client.hyperliquid_liquidations.with_raw_response.get_hyper
 )
 match result:
     case Success(payload=payload):
-        ...  # TODO: Handle 'payload' of type ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi
+        ...  # TODO: Handle 'payload' of type ApiResponseLiquidationArray
     case Failure(error=error):
         ...  # TODO: Handle 'error' of type GetHyperliquidLiquidationsByUserErrorBody
 ```
@@ -8729,9 +8729,9 @@ match result:
 <dl>
 <dd>
 
-**Returns**: <code>[ApiResult](xarchive0/core/results.py)&#91;[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi](xarchive0/models/api_response_liquidation_array0_x_archive_hyperliquid_liquidations_api.py), [GetHyperliquidLiquidationsByUserErrorBody](xarchive0/errors/get_hyperliquid_liquidations_by_user_error.py)&#93;</code>
+**Returns**: <code>[ApiResult](xarchive0/core/results.py)&#91;[ApiResponseLiquidationArray](xarchive0/models/api_response_liquidation_array.py), [GetHyperliquidLiquidationsByUserErrorBody](xarchive0/errors/get_hyperliquid_liquidations_by_user_error.py)&#93;</code>
 
-**On `Success`**: `payload` is <code>[ApiResponseLiquidationArray0XArchiveHyperliquidLiquidationsApi](xarchive0/models/api_response_liquidation_array0_x_archive_hyperliquid_liquidations_api.py)</code> -- User liquidation events
+**On `Success`**: `payload` is <code>[ApiResponseLiquidationArray](xarchive0/models/api_response_liquidation_array.py)</code> -- User liquidation events
 
 **On `Failure`**: `error` is <code>[GetHyperliquidLiquidationsByUserErrorBody](xarchive0/errors/get_hyperliquid_liquidations_by_user_error.py)</code>
 
@@ -9680,7 +9680,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 </details>
 
 <details>
-<summary><code>def get_hyperliquid_market_positions(symbol: str, *, hour: int | None = None, side: Side2OrStr | None = None, min_value: float | None = None, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseMarketPositionArray, GetHyperliquidMarketPositionsErrorBody]</code></summary>
+<summary><code>def get_hyperliquid_market_positions(symbol: str, *, hour: int | None = None, side: SideLongOrStr | None = None, min_value: float | None = None, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseMarketPositionArray, GetHyperliquidMarketPositionsErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -9738,7 +9738,7 @@ match result:
 | --- | --- | --- |
 | <code>symbol</code> | <code>str</code> | Hyperliquid perpetual symbol (e.g. BTC). |
 | <code>hour</code> | <code>int \| None</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot.<br>**Default**: <code>None</code> |
-| <code>side</code> | <code>[Side2OrStr](xarchive0/models/enums/side2.py) \| None</code> | Only long or only short positions.<br>**Default**: <code>None</code> |
+| <code>side</code> | <code>[SideLongOrStr](xarchive0/models/enums/side_long.py) \| None</code> | Only long or only short positions.<br>**Default**: <code>None</code> |
 | <code>min_value</code> | <code>float \| None</code> | Only positions worth at least this much in USD.<br>**Default**: <code>None</code> |
 | <code>limit</code> | <code>int \| None</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: <code>100</code> |
 | <code>cursor</code> | <code>str \| None</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page. Keep every other parameter unchanged.<br>**Default**: <code>None</code> |
@@ -14813,7 +14813,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 </details>
 
 <details>
-<summary><code>def get_lighter_market_positions(symbol: str, *, hour: int | None = None, side: Side2OrStr | None = None, min_value: float | None = None, include_system: bool | None = False, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseMarketPositionArray, GetLighterMarketPositionsErrorBody]</code></summary>
+<summary><code>def get_lighter_market_positions(symbol: str, *, hour: int | None = None, side: SideLongOrStr | None = None, min_value: float | None = None, include_system: bool | None = False, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseMarketPositionArray, GetLighterMarketPositionsErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -14871,7 +14871,7 @@ match result:
 | --- | --- | --- |
 | <code>symbol</code> | <code>str</code> | Lighter perpetual symbol (e.g. BTC). Spot markets have no positions. Pass it exactly as the instruments route lists it, in uppercase. |
 | <code>hour</code> | <code>int \| None</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot.<br>**Default**: <code>None</code> |
-| <code>side</code> | <code>[Side2OrStr](xarchive0/models/enums/side2.py) \| None</code> | Only long or only short positions.<br>**Default**: <code>None</code> |
+| <code>side</code> | <code>[SideLongOrStr](xarchive0/models/enums/side_long.py) \| None</code> | Only long or only short positions.<br>**Default**: <code>None</code> |
 | <code>min_value</code> | <code>float \| None</code> | Only positions worth at least this much in USD.<br>**Default**: <code>None</code> |
 | <code>include_system</code> | <code>bool \| None</code> | Include settlement, insurance, and other system accounts (excluded by default).<br>**Default**: <code>False</code> |
 | <code>limit</code> | <code>int \| None</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: <code>100</code> |
@@ -17097,7 +17097,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 </details>
 
 <details>
-<summary><code>def get_rh_lighter_market_positions(symbol: str, *, hour: int | None = None, side: Side2OrStr | None = None, min_value: float | None = None, include_system: bool | None = False, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseMarketPositionArray, GetRhLighterMarketPositionsErrorBody]</code></summary>
+<summary><code>def get_rh_lighter_market_positions(symbol: str, *, hour: int | None = None, side: SideLongOrStr | None = None, min_value: float | None = None, include_system: bool | None = False, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseMarketPositionArray, GetRhLighterMarketPositionsErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -17155,7 +17155,7 @@ match result:
 | --- | --- | --- |
 | <code>symbol</code> | <code>str</code> | Perpetual symbol on Lighter on Robinhood Chain (e.g. BTC). Spot pairs have no positions. Pass it exactly as the instruments route lists it, in uppercase. |
 | <code>hour</code> | <code>int \| None</code> | Committed hourly snapshot to read, as an exact UTC hour in Unix milliseconds. Echoed as `meta.snapshot_ts`. Defaults to the latest live snapshot.<br>**Default**: <code>None</code> |
-| <code>side</code> | <code>[Side2OrStr](xarchive0/models/enums/side2.py) \| None</code> | Only long or only short positions.<br>**Default**: <code>None</code> |
+| <code>side</code> | <code>[SideLongOrStr](xarchive0/models/enums/side_long.py) \| None</code> | Only long or only short positions.<br>**Default**: <code>None</code> |
 | <code>min_value</code> | <code>float \| None</code> | Only positions worth at least this much in USD.<br>**Default**: <code>None</code> |
 | <code>include_system</code> | <code>bool \| None</code> | Include settlement, insurance, and other system accounts (excluded by default).<br>**Default**: <code>False</code> |
 | <code>limit</code> | <code>int \| None</code> | Maximum rows per page (default 100, max 2000).<br>**Default**: <code>100</code> |
@@ -17292,7 +17292,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 > Source: [LighterOnRobinhoodChainTrades](xarchive0/apis/lighter_on_robinhood_chain_trades.py)
 
 <details>
-<summary><code>def get_rh_lighter_recent_trades(symbol: str, *, limit: int | None = 100, side: Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseLighterTradeArray, GetRhLighterRecentTradesErrorBody]</code></summary>
+<summary><code>def get_rh_lighter_recent_trades(symbol: str, *, limit: int | None = 100, side: SideBuyOrStr | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseLighterTradeArray, GetRhLighterRecentTradesErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -17350,7 +17350,7 @@ match result:
 | --- | --- | --- |
 | <code>symbol</code> | <code>str</code> | Market symbol on Lighter on Robinhood Chain. Perpetuals use the uppercase base symbol (BTC); spot pairs are dashed and USDG-quoted (AAPL-USDG). List markets with GET /v1/rh-lighter/instruments. |
 | <code>limit</code> | <code>int \| None</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: <code>100</code> |
-| <code>side</code> | <code>[Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr](xarchive0/models/enums/side10_x_archive_lighter_on_robinhood_chain_trades_api.py) \| None</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`.<br>**Default**: <code>None</code> |
+| <code>side</code> | <code>[SideBuyOrStr](xarchive0/models/enums/side_buy.py) \| None</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`.<br>**Default**: <code>None</code> |
 | <code>x_archive_version0</code> | <code>[XArchiveVersion0OrStr](xarchive0/models/enums/x_archive_version0.py) \| None</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header.<br>**Default**: <code>None</code> |
 | <code>request_options</code> | <code>[RequestOptionsOrDict](xarchive0/core/request_options.py) \| None</code> | Per-call overrides for this one request, such as a timeout, extra headers, or its retry count and statuses. |
 
@@ -17384,7 +17384,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 </details>
 
 <details>
-<summary><code>def get_rh_lighter_trades(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, side: Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None = None, cursor: str | None = None, limit: int | None = 100, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseLighterTradeArray, GetRhLighterTradesErrorBody]</code></summary>
+<summary><code>def get_rh_lighter_trades(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, side: SideBuyOrStr | None = None, cursor: str | None = None, limit: int | None = 100, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None) -> ApiResult[ApiResponseLighterTradeArray, GetRhLighterTradesErrorBody]</code></summary>
 
 <dl>
 <dd>
@@ -17445,7 +17445,7 @@ match result:
 | <code>symbol</code> | <code>str</code> | Market symbol on Lighter on Robinhood Chain. Perpetuals use the uppercase base symbol (BTC); spot pairs are dashed and USDG-quoted (AAPL-USDG). List markets with GET /v1/rh-lighter/instruments. |
 | <code>start</code> | <code>[TimeInput](xarchive0/models/unions/time_input.py) \| [TimeInputDict](xarchive0/models/unions/time_input.py) \| None</code> | Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`.<br>**Default**: <code>None</code> |
 | <code>end</code> | <code>[TimeInput](xarchive0/models/unions/time_input.py) \| [TimeInputDict](xarchive0/models/unions/time_input.py) \| None</code> | End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as `2026-01-01T00:00:00Z`.<br>**Default**: <code>None</code> |
-| <code>side</code> | <code>[Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr](xarchive0/models/enums/side10_x_archive_lighter_on_robinhood_chain_trades_api.py) \| None</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`.<br>**Default**: <code>None</code> |
+| <code>side</code> | <code>[SideBuyOrStr](xarchive0/models/enums/side_buy.py) \| None</code> | Keep one side of the tape: `buy` or `sell` (case-insensitive). Omit it for both. The filter runs before paging, so a full page still holds `limit` matching trades and the cursor pages the filtered tape. Any other value answers 400 `invalid_parameter` with `param` and `valid_values`.<br>**Default**: <code>None</code> |
 | <code>cursor</code> | <code>str \| None</code> | Opaque pagination cursor: pass `meta.next_cursor` from the previous page unchanged, with the same filters. Omit it for the first page.<br>**Default**: <code>None</code> |
 | <code>limit</code> | <code>int \| None</code> | Maximum number of trades (default: 100, max: 50000).<br>**Default**: <code>100</code> |
 | <code>x_archive_version0</code> | <code>[XArchiveVersion0OrStr](xarchive0/models/enums/x_archive_version0.py) \| None</code> | Selects the 2026-10 response contract. Send `2026-10-01`; any dated version on or after it selects the same shapes. Without the header every response keeps its existing shape. With it:<br><br>- The data quality routes, `/v1/status/coverage` and `/v1/symbols` answer the standard `{success, data, meta}` envelope.<br>- Record times that are integer milliseconds by default become RFC 3339 UTC strings with millisecond precision, and the integer moves to a `*_ms` field: L4 resting-order `timestamp` (`timestamp_ms`), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood Chain liquidations and liquidation volume. Levels and trigger-levels `snapshot_ts` become RFC 3339 with `snapshot_ts_ms`.<br>- Error bodies carry the contract `error_code` names: `invalid_parameter` instead of `invalid_query_params` and `invalid_path_params`, `historical_depth_exceeded` instead of `history_window_exceeded`, and `historical_range_exceeded` instead of `request_range_exceeded`; a malformed cursor that fails to parse answers 400 `invalid_cursor` instead of `invalid_query_params`. With `0xArchive-Version: 2026-10-01`, malformed cursors on trades, liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 `invalid_cursor`. Without the header, the first six route families treat a malformed cursor as no cursor and return the first page; order flow answers 400 `invalid_query_params`. Malformed trade time inputs answer 400 `invalid_time_range` with the header and 400 `invalid_query_params` without it.<br><br>The response echoes the selected version in its own `0xArchive-Version` header.<br>**Default**: <code>None</code> |
@@ -18259,7 +18259,7 @@ Mapped in first-match order -- an earlier row wins over a later range that also 
 
 | Status | `error` is |
 | --- | --- |
-| 402 | <code>[V1Web3Subscribe402Error1](xarchive0/models/v1_web3_subscribe402_error1.py)</code> |
+| 402 | <code>[V1Web3Subscribe402ErrorWeb3Subscribe](xarchive0/models/v1_web3_subscribe402_error_web3_subscribe.py)</code> |
 | 403 | <code>[Web3ErrorResponse](xarchive0/models/web3_error_response.py)</code> |
 | 429 | <code>[Error](xarchive0/models/error.py)</code> |
 | anything unmapped | <code>[RawError](xarchive0/core/results.py)</code> |

@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, RFC3339DateTime, SdkBaseModel
-from .enums.side2 import Side2OrStr
+from .enums.side_long import SideLongOrStr
 
 
 class MarketPosition(SdkBaseModel):
@@ -34,7 +34,7 @@ class MarketPosition(SdkBaseModel):
     size: str
     """Signed position size in base units."""
 
-    side: Side2OrStr
+    side: SideLongOrStr
     entry_price: str | None
     """Average entry price."""
 
@@ -71,7 +71,7 @@ class MarketPositionDict(TypedDict):
     coin: str
     dex: NotRequired[str]
     size: str
-    side: Side2OrStr
+    side: SideLongOrStr
     entry_price: str | None
     mark_price: str | None
     position_value: str | None

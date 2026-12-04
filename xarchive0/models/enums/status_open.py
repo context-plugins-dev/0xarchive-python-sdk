@@ -4,7 +4,7 @@ from typing import Annotated, TypeAlias
 from ...core import open_enum_validator
 
 
-class Status3(str, Enum):
+class StatusOpen(str, Enum):
     OPEN = "open"
     INVESTIGATING = "investigating"
     IDENTIFIED = "identified"
@@ -14,4 +14,4 @@ class Status3(str, Enum):
     __str__ = str.__str__
 
 
-Status3OrStr: TypeAlias = Annotated[Status3 | str, open_enum_validator(Status3)]
+StatusOpenOrStr: TypeAlias = Annotated[StatusOpen | str, open_enum_validator(StatusOpen)]

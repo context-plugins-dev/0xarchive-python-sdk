@@ -10,12 +10,12 @@ from .api_meta import ApiMeta, ApiMetaDict
 
 class ApiResponseSpotTwapArray(SdkBaseModel):
     success: Optional[bool] = UNSET
-    data: Optional[list[Any]] = UNSET
+    data: Optional[list[dict[str, Any]]] = UNSET
     meta: Optional[ApiMeta] = UNSET
     """Response metadata"""
 
 
 class ApiResponseSpotTwapArrayDict(TypedDict):
     success: NotRequired[bool]
-    data: NotRequired[list[Any]]
+    data: NotRequired[list[dict[str, Any]]]
     meta: NotRequired[ApiMetaDict]

@@ -33,7 +33,7 @@ from ..models.api_response_cvd_bucket_array import ApiResponseCvdBucketArray
 from ..models.api_response_liquidation_volume_array import ApiResponseLiquidationVolumeArray
 from ..models.api_response_price_snapshot_array import ApiResponsePriceSnapshotArray
 from ..models.enums.interval import IntervalOrStr
-from ..models.enums.interval1 import Interval1, Interval1OrStr
+from ..models.enums.interval_get_hyperliquid_cvd import IntervalGetHyperliquidCvd, IntervalGetHyperliquidCvdOrStr
 from ..server.server import Server
 
 
@@ -47,7 +47,7 @@ class HyperliquidConvenience:
         *,
         start: int | None = None,
         end: int | None = None,
-        interval: Interval1OrStr | None = Interval1._1H,
+        interval: IntervalGetHyperliquidCvdOrStr | None = IntervalGetHyperliquidCvd._1H,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResponseCvdBucketArray:
         """Get hourly cumulative volume delta buckets for a Hyperliquid core symbol. Live responses currently meter this
@@ -202,7 +202,7 @@ class AsyncHyperliquidConvenience:
         *,
         start: int | None = None,
         end: int | None = None,
-        interval: Interval1OrStr | None = Interval1._1H,
+        interval: IntervalGetHyperliquidCvdOrStr | None = IntervalGetHyperliquidCvd._1H,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResponseCvdBucketArray:
         """Get hourly cumulative volume delta buckets for a Hyperliquid core symbol. Live responses currently meter this
@@ -354,7 +354,7 @@ class HyperliquidConvenienceWithRawResponse(SecuredRawResponse[RawClient, Server
         *,
         start: int | None = None,
         end: int | None = None,
-        interval: Interval1OrStr | None = Interval1._1H,
+        interval: IntervalGetHyperliquidCvdOrStr | None = IntervalGetHyperliquidCvd._1H,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseCvdBucketArray, GetHyperliquidCvdErrorBody]:
         """Get hourly cumulative volume delta buckets for a Hyperliquid core symbol. Live responses currently meter this
@@ -377,7 +377,7 @@ class HyperliquidConvenienceWithRawResponse(SecuredRawResponse[RawClient, Server
             query_params=[
                 param[int | None]("start", start),
                 param[int | None]("end", end),
-                param[Interval1OrStr | None]("interval", interval),
+                param[IntervalGetHyperliquidCvdOrStr | None]("interval", interval),
             ],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[ApiResponseCvdBucketArray],
@@ -522,7 +522,7 @@ class AsyncHyperliquidConvenienceWithRawResponse(SecuredRawResponse[AsyncRawClie
         *,
         start: int | None = None,
         end: int | None = None,
-        interval: Interval1OrStr | None = Interval1._1H,
+        interval: IntervalGetHyperliquidCvdOrStr | None = IntervalGetHyperliquidCvd._1H,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseCvdBucketArray, GetHyperliquidCvdErrorBody]:
         """Get hourly cumulative volume delta buckets for a Hyperliquid core symbol. Live responses currently meter this
@@ -545,7 +545,7 @@ class AsyncHyperliquidConvenienceWithRawResponse(SecuredRawResponse[AsyncRawClie
             query_params=[
                 param[int | None]("start", start),
                 param[int | None]("end", end),
-                param[Interval1OrStr | None]("interval", interval),
+                param[IntervalGetHyperliquidCvdOrStr | None]("interval", interval),
             ],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[ApiResponseCvdBucketArray],

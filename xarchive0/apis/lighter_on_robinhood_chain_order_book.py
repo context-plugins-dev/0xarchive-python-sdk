@@ -398,7 +398,8 @@ class LighterOnRobinhoodChainOrderBookWithRawResponse(SecuredRawResponse[RawClie
             url_template=self._server.default("/v1/rh-lighter/orderbook/{symbol}"),
             path_params=[param[str]("symbol", symbol)],
             query_params=[
-                param[TimeInput | TimeInputDict | None]("timestamp", timestamp), param[int | None]("depth", depth)
+                param[TimeInput | TimeInputDict | None]("timestamp", timestamp),
+                param[int | None]("depth", depth),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
@@ -547,7 +548,8 @@ class AsyncLighterOnRobinhoodChainOrderBookWithRawResponse(
             url_template=self._server.default("/v1/rh-lighter/orderbook/{symbol}"),
             path_params=[param[str]("symbol", symbol)],
             query_params=[
-                param[TimeInput | TimeInputDict | None]("timestamp", timestamp), param[int | None]("depth", depth)
+                param[TimeInput | TimeInputDict | None]("timestamp", timestamp),
+                param[int | None]("depth", depth),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,

@@ -132,7 +132,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/rh-lighter/positions/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_rh_lighter_market_positions(symbol: str, *, hour: int | None = None, side: Side2OrStr | None = None, min_value: float | None = None, include_system: bool | None = False, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_rh_lighter_market_positions(symbol: str, *, hour: int | None = None, side: SideLongOrStr | None = None, min_value: float | None = None, include_system: bool | None = False, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `hour` — query · `side` — query · `min_value` — query · `include_system` — query · `limit` — query · `cursor` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseMarketPositionArray`
@@ -142,7 +142,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 | Type | Source |
 | --- | --- |
-| `Side2OrStr` | `xarchive0/models/enums/side2.py` |
+| `SideLongOrStr` | `xarchive0/models/enums/side_long.py` |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseMarketPositionArray` | `xarchive0/models/api_response_market_position_array.py` |
 | `GetRhLighterMarketPositionsErrorBody` | `xarchive0/errors/get_rh_lighter_market_positions_error.py` |

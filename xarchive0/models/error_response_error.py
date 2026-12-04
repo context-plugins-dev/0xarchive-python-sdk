@@ -18,7 +18,7 @@ class ErrorResponseError(SdkBaseModel):
     for a datatype the venue does not offer (``unsupported_for_venue``) adds ``venue``, ``datatype`` and
     ``available_on``; any other unknown path answers 404 ``route_not_found``."""
 
-    success: Literal["False"] = "False"
+    success: Literal[False] = False
     """Always ``false`` on an error."""
 
     code: int
@@ -139,7 +139,7 @@ class ErrorResponseError(SdkBaseModel):
 
 
 class ErrorResponseErrorDict(TypedDict):
-    success: Literal["False"]
+    success: Literal[False]
     code: int
     error_code: ErrorCodeOrStr
     error: str

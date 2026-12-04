@@ -9,7 +9,10 @@ from .format0_x_archive_webhooks_endpoints_api import (
     Format0XArchiveWebhooksEndpointsApi,
     Format0XArchiveWebhooksEndpointsApiOrStr,
 )
-from .format2 import Format2, Format2OrStr
+from .format_webhook_endpoint_create_request import (
+    FormatWebhookEndpointCreateRequest,
+    FormatWebhookEndpointCreateRequestOrStr,
+)
 from .granularity import Granularity, GranularityOrStr
 from .granularity0_x_archive_lighter_l3_order_book_api import (
     Granularity0XArchiveLighterL3OrderBookApi,
@@ -25,7 +28,8 @@ from .interval0_x_archive_hyperliquid_breadth_api import (
     Interval0XArchiveHyperliquidBreadthApi,
     Interval0XArchiveHyperliquidBreadthApiOrStr,
 )
-from .interval1 import Interval1, Interval1OrStr
+from .interval_get_hip3_cvd import IntervalGetHip3Cvd, IntervalGetHip3CvdOrStr
+from .interval_get_hyperliquid_cvd import IntervalGetHyperliquidCvd, IntervalGetHyperliquidCvdOrStr
 from .latency_class import LatencyClass, LatencyClassOrStr
 from .latency_status import LatencyStatus, LatencyStatusOrStr
 from .market_type import MarketType, MarketTypeOrStr
@@ -65,24 +69,11 @@ from .side0_x_archive_lighter_on_robinhood_chain_trades_api import (
     Side0XArchiveLighterOnRobinhoodChainTradesApi,
     Side0XArchiveLighterOnRobinhoodChainTradesApiOrStr,
 )
-from .side1 import Side1, Side1OrStr
-from .side2 import Side2, Side2OrStr
-from .side10_x_archive_hip3_builder_perps_positions_api import (
-    Side10XArchiveHip3BuilderPerpsPositionsApi,
-    Side10XArchiveHip3BuilderPerpsPositionsApiOrStr,
-)
-from .side10_x_archive_hyperliquid_spot_api import (
-    Side10XArchiveHyperliquidSpotApi,
-    Side10XArchiveHyperliquidSpotApiOrStr,
-)
-from .side10_x_archive_lighter_on_robinhood_chain_trades_api import (
-    Side10XArchiveLighterOnRobinhoodChainTradesApi,
-    Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr,
-)
-from .side20_x_archive_hyperliquid_spot_api import (
-    Side20XArchiveHyperliquidSpotApi,
-    Side20XArchiveHyperliquidSpotApiOrStr,
-)
+from .side_buy import SideBuy, SideBuyOrStr
+from .side_datum import SideDatum, SideDatumOrStr
+from .side_long import SideLong, SideLongOrStr
+from .side_position import SidePosition, SidePositionOrStr
+from .side_trade import SideTrade, SideTradeOrStr
 from .sort import Sort, SortOrStr
 from .source import Source, SourceOrStr
 from .source0_x_archive_hip3_liquidations_api import (
@@ -112,11 +103,11 @@ from .status0_x_archive_webhooks_subscriptions_api import (
     Status0XArchiveWebhooksSubscriptionsApi,
     Status0XArchiveWebhooksSubscriptionsApiOrStr,
 )
-from .status2 import Status2, Status2OrStr
-from .status3 import Status3, Status3OrStr
+from .status_open import StatusOpen, StatusOpenOrStr
+from .status_status_response import StatusStatusResponse, StatusStatusResponseOrStr
 from .tier import Tier, TierOrStr
 from .type import Type, TypeOrStr
-from .type1 import Type1, Type1OrStr
+from .type_webhook_event_type_metric import TypeWebhookEventTypeMetric, TypeWebhookEventTypeMetricOrStr
 from .uptime_status import UptimeStatus, UptimeStatusOrStr
 from .venue import Venue, VenueOrStr
 from .x_archive_version0 import XArchiveVersion0, XArchiveVersion0OrStr
@@ -137,9 +128,9 @@ __all__ = [
     "Format",
     "Format0XArchiveWebhooksEndpointsApi",
     "Format0XArchiveWebhooksEndpointsApiOrStr",
-    "Format2",
-    "Format2OrStr",
     "FormatOrStr",
+    "FormatWebhookEndpointCreateRequest",
+    "FormatWebhookEndpointCreateRequestOrStr",
     "Granularity",
     "Granularity0XArchiveLighterL3OrderBookApi",
     "Granularity0XArchiveLighterL3OrderBookApiOrStr",
@@ -151,8 +142,10 @@ __all__ = [
     "Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr",
     "Interval0XArchiveHyperliquidBreadthApi",
     "Interval0XArchiveHyperliquidBreadthApiOrStr",
-    "Interval1",
-    "Interval1OrStr",
+    "IntervalGetHip3Cvd",
+    "IntervalGetHip3CvdOrStr",
+    "IntervalGetHyperliquidCvd",
+    "IntervalGetHyperliquidCvdOrStr",
     "IntervalOrStr",
     "LatencyClass",
     "LatencyClassOrStr",
@@ -189,19 +182,17 @@ __all__ = [
     "Side0XArchiveLighterL3OrderBookApiOrStr",
     "Side0XArchiveLighterOnRobinhoodChainTradesApi",
     "Side0XArchiveLighterOnRobinhoodChainTradesApiOrStr",
-    "Side1",
-    "Side10XArchiveHip3BuilderPerpsPositionsApi",
-    "Side10XArchiveHip3BuilderPerpsPositionsApiOrStr",
-    "Side10XArchiveHyperliquidSpotApi",
-    "Side10XArchiveHyperliquidSpotApiOrStr",
-    "Side10XArchiveLighterOnRobinhoodChainTradesApi",
-    "Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr",
-    "Side1OrStr",
-    "Side2",
-    "Side20XArchiveHyperliquidSpotApi",
-    "Side20XArchiveHyperliquidSpotApiOrStr",
-    "Side2OrStr",
+    "SideBuy",
+    "SideBuyOrStr",
+    "SideDatum",
+    "SideDatumOrStr",
+    "SideLong",
+    "SideLongOrStr",
     "SideOrStr",
+    "SidePosition",
+    "SidePositionOrStr",
+    "SideTrade",
+    "SideTradeOrStr",
     "Sort",
     "SortOrStr",
     "Source",
@@ -223,17 +214,17 @@ __all__ = [
     "Status0XArchiveWebhooksEndpointsApiOrStr",
     "Status0XArchiveWebhooksSubscriptionsApi",
     "Status0XArchiveWebhooksSubscriptionsApiOrStr",
-    "Status2",
-    "Status2OrStr",
-    "Status3",
-    "Status3OrStr",
+    "StatusOpen",
+    "StatusOpenOrStr",
     "StatusOrStr",
+    "StatusStatusResponse",
+    "StatusStatusResponseOrStr",
     "Tier",
     "TierOrStr",
     "Type",
-    "Type1",
-    "Type1OrStr",
     "TypeOrStr",
+    "TypeWebhookEventTypeMetric",
+    "TypeWebhookEventTypeMetricOrStr",
     "UptimeStatus",
     "UptimeStatusOrStr",
     "Venue",

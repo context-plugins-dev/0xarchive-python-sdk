@@ -4,7 +4,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, OptionalNullable, SdkBaseModel
 from .enums.diff_type import DiffTypeOrStr
-from .enums.side1 import Side1OrStr
+from .enums.side_datum import SideDatumOrStr
 
 
 class Datum(SdkBaseModel):
@@ -26,7 +26,7 @@ class Datum(SdkBaseModel):
     """Address that owns the order."""
 
     coin: Optional[str] = UNSET
-    side: Optional[Side1OrStr] = UNSET
+    side: Optional[SideDatumOrStr] = UNSET
     """B = bid, A = ask."""
 
     price: Optional[float] = UNSET
@@ -49,7 +49,7 @@ class DatumDict(TypedDict):
     oid: NotRequired[int]
     user_address: NotRequired[str]
     coin: NotRequired[str]
-    side: NotRequired[Side1OrStr]
+    side: NotRequired[SideDatumOrStr]
     price: NotRequired[float]
     diff_type: NotRequired[DiffTypeOrStr]
     new_size: NotRequired[float | None]

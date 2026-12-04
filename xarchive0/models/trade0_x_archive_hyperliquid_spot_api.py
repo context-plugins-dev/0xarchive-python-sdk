@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, OptionalNullable, RFC3339DateTime, SdkBaseModel
-from .enums.side10_x_archive_hyperliquid_spot_api import Side10XArchiveHyperliquidSpotApiOrStr
+from .enums.side_trade import SideTradeOrStr
 
 
 class Trade0XArchiveHyperliquidSpotApi(SdkBaseModel):
@@ -15,7 +15,7 @@ class Trade0XArchiveHyperliquidSpotApi(SdkBaseModel):
     coin: str
     """Trading pair symbol (deprecated, use symbol instead)"""
 
-    side: Side10XArchiveHyperliquidSpotApiOrStr
+    side: SideTradeOrStr
     """Trade side: 'B' (buy) or 'A' (sell/ask)"""
 
     price: str
@@ -89,7 +89,7 @@ class Trade0XArchiveHyperliquidSpotApi(SdkBaseModel):
 class Trade0XArchiveHyperliquidSpotApiDict(TypedDict):
     symbol: str
     coin: str
-    side: Side10XArchiveHyperliquidSpotApiOrStr
+    side: SideTradeOrStr
     price: str
     size: str
     timestamp: RFC3339DateTime

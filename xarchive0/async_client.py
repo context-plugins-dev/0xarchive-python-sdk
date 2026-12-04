@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Sequence
+import os
+from collections.abc import Awaitable, Callable, Sequence
 from functools import cached_property
 from types import TracebackType
 
@@ -83,7 +84,7 @@ from .base_client import DEFAULT_TIMEOUT, BaseXarchive0Client
 from .core import (
     OPERATING_SYSTEM,
     PYTHON_RUNTIME,
-    ApiKeyHeaderScheme,
+    AsyncApiKeyHeaderScheme,
     AsyncHttpClient,
     AsyncHttpx2Client,
     AsyncRawClient,
@@ -91,7 +92,7 @@ from .core import (
     AsyncSdkHooksDict,
     LoggingOptionsOrDict,
     RetryOptionsOrDict,
-    no_auth,
+    UnconfiguredAuthScheme,
     param,
 )
 
@@ -106,7 +107,7 @@ class AsyncXarchive0Client(BaseXarchive0Client[AsyncRawClient]):
         logging_options: LoggingOptionsOrDict | None = None,
         hooks: Sequence[AsyncSdkHook] | AsyncSdkHooksDict | None = None,
         custom_async_http_client: AsyncHttpClient | None = None,
-        api_key_auth: str | None = None,
+        api_key_auth: str | Callable[[], Awaitable[str]] | None = None,
     ) -> None:
         super().__init__(
             base_url=base_url, timeout=timeout, retry_options=retry_options, logging_options=logging_options
@@ -127,8 +128,14 @@ class AsyncXarchive0Client(BaseXarchive0Client[AsyncRawClient]):
                 param[str]("X-APIMatic-Runtime", PYTHON_RUNTIME),
             ],
         )
+        if api_key_auth is None:
+            api_key_auth = os.environ.get("XARCHIVE0_API_KEY_AUTH", "").strip() or None
         self._auth = AsyncAuthSchemes(
-            api_key_auth=ApiKeyHeaderScheme("X-API-Key", api_key_auth) if api_key_auth is not None else no_auth
+            api_key_auth=(
+                AsyncApiKeyHeaderScheme("X-API-Key", api_key_auth)
+                if api_key_auth is not None
+                else UnconfiguredAuthScheme("api_key_auth")
+            ),
         )
 
     @cached_property

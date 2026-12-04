@@ -1,4 +1,4 @@
-"""The base model every domain model subclasses, and the one domain model the runtime declares itself."""
+"""The base model every domain model subclasses, and the value held for what the SDK was not generated with."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Literal, NoReturn, Protocol, TypeVar
 
-from pydantic import BaseModel, ConfigDict, model_validator
+from pydantic import BaseModel, ConfigDict, RootModel, model_validator
 from typing_extensions import Self
 
 from .optionality import strip_unset
@@ -270,12 +270,31 @@ class SdkTypedExtrasModel(SdkBaseModel):
         return self
 
 
-class UnknownPayload(SdkBaseModel):
-    """The body of a webhook event the SDK does not model: a type no case names, or a body no model accepts.
+class Unknown(RootModel[Any]):
+    """A value the SDK was not generated with: the unknown arm of every union, and the body of an unmodelled webhook.
 
-    A model declaring no field, so every key of the body is an extra: preserved as it arrived, readable through
-    ``model_extra`` or by attribute, and re-emitted by :meth:`to_dict` / :meth:`to_json` under the key it came
-    with. Decoded through the same adapter as every modelled event -- ``decode_json[UnknownPayload](body)`` --
-    so a body that is not a JSON object is a ``ValidationError``, as it is for a model.
+    A tagged union names it as its last arm inside ``WireDiscriminator``, which routes a string tag no arm lists to
+    it; a plain union wraps its arms as ``Annotated[<the arms> | Unknown, Field(union_mode="left_to_right")]``, so it
+    takes a value no arm accepts. ``root`` holds the JSON as it arrived, and dumping it writes the same JSON back.
 
-    A provider adds events after an SDK is generated. Such a delivery is a value to acknowledge, not a failure."""
+    Received, never built: you cannot construct one -- ``Unknown(...)`` raises ``TypeError``, as C#'s factory is
+    internal -- so every ``Unknown`` came from the API and is sent back unchanged. ``null`` is never an arm, so a
+    nullable property holds ``None`` and a non-nullable one refuses it.
+
+    Args:
+        root: The JSON value as ``json.loads`` returns it; never ``None``."""
+
+    model_config = ConfigDict(frozen=True)
+
+    def __init__(self, *args: object, **kwargs: object) -> None:
+        raise TypeError("Unknown cannot be constructed: it only holds a value the SDK received from the API.")
+
+    # Without this marker pydantic would call the ``__init__`` above while decoding too.
+    __init__.__dict__["__pydantic_base_init__"] = True
+
+    @model_validator(mode="before")
+    @classmethod
+    def _never_null(cls, value: Any) -> Any:
+        if value is None:
+            raise ValueError("a union never holds null; the property holding it is nullable instead")
+        return value

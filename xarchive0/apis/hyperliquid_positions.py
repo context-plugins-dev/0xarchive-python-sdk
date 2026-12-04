@@ -52,7 +52,7 @@ from ..models.api_response_position_array import ApiResponsePositionArray
 from ..models.api_response_position_change_array import ApiResponsePositionChangeArray
 from ..models.api_response_wallet_positions import ApiResponseWalletPositions
 from ..models.enums.format import FormatOrStr
-from ..models.enums.side2 import Side2OrStr
+from ..models.enums.side_long import SideLongOrStr
 from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..models.unions.time_input import TimeInput, TimeInputDict
 from ..server.server import Server
@@ -136,7 +136,7 @@ class HyperliquidPositions:
         symbol: str,
         *,
         hour: int | None = None,
-        side: Side2OrStr | None = None,
+        side: SideLongOrStr | None = None,
         min_value: float | None = None,
         limit: int | None = 100,
         cursor: str | None = None,
@@ -687,7 +687,7 @@ class AsyncHyperliquidPositions:
         symbol: str,
         *,
         hour: int | None = None,
-        side: Side2OrStr | None = None,
+        side: SideLongOrStr | None = None,
         min_value: float | None = None,
         limit: int | None = 100,
         cursor: str | None = None,
@@ -1228,7 +1228,7 @@ class HyperliquidPositionsWithRawResponse(SecuredRawResponse[RawClient, Server, 
         symbol: str,
         *,
         hour: int | None = None,
-        side: Side2OrStr | None = None,
+        side: SideLongOrStr | None = None,
         min_value: float | None = None,
         limit: int | None = 100,
         cursor: str | None = None,
@@ -1276,7 +1276,7 @@ class HyperliquidPositionsWithRawResponse(SecuredRawResponse[RawClient, Server, 
             path_params=[param[str]("symbol", symbol)],
             query_params=[
                 param[int | None]("hour", hour),
-                param[Side2OrStr | None]("side", side),
+                param[SideLongOrStr | None]("side", side),
                 param[float | None]("min_value", min_value),
                 param[int | None]("limit", limit),
                 param[str | None]("cursor", cursor),
@@ -1729,7 +1729,7 @@ class AsyncHyperliquidPositionsWithRawResponse(SecuredRawResponse[AsyncRawClient
         symbol: str,
         *,
         hour: int | None = None,
-        side: Side2OrStr | None = None,
+        side: SideLongOrStr | None = None,
         min_value: float | None = None,
         limit: int | None = 100,
         cursor: str | None = None,
@@ -1777,7 +1777,7 @@ class AsyncHyperliquidPositionsWithRawResponse(SecuredRawResponse[AsyncRawClient
             path_params=[param[str]("symbol", symbol)],
             query_params=[
                 param[int | None]("hour", hour),
-                param[Side2OrStr | None]("side", side),
+                param[SideLongOrStr | None]("side", side),
                 param[float | None]("min_value", min_value),
                 param[int | None]("limit", limit),
                 param[str | None]("cursor", cursor),

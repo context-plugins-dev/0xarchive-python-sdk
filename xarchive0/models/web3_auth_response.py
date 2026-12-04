@@ -14,11 +14,11 @@ class Web3AuthResponse(SdkBaseModel):
 
     success: bool
     user: Web3UserInfo
-    is_new_user: Literal["False"] = "False"
+    is_new_user: Literal[False] = False
     """Always false. SIWE verification does not create wallet accounts."""
 
 
 class Web3AuthResponseDict(TypedDict):
     success: bool
     user: Web3UserInfoDict
-    is_new_user: Literal["False"]
+    is_new_user: Literal[False]

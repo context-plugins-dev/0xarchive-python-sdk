@@ -19,9 +19,7 @@ from ..errors.get_rh_lighter_recent_trades_error import (
 )
 from ..errors.get_rh_lighter_trades_error import GetRhLighterTradesErrorBody, get_rh_lighter_trades_error_mapper
 from ..models.api_response_lighter_trade_array import ApiResponseLighterTradeArray
-from ..models.enums.side10_x_archive_lighter_on_robinhood_chain_trades_api import (
-    Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr,
-)
+from ..models.enums.side_buy import SideBuyOrStr
 from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..models.unions.time_input import TimeInput, TimeInputDict
 from ..server.server import Server
@@ -36,7 +34,7 @@ class LighterOnRobinhoodChainTrades:
         symbol: str,
         *,
         limit: int | None = 100,
-        side: Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None = None,
+        side: SideBuyOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResponseLighterTradeArray:
@@ -90,7 +88,7 @@ class LighterOnRobinhoodChainTrades:
         *,
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
-        side: Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None = None,
+        side: SideBuyOrStr | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
@@ -172,7 +170,7 @@ class AsyncLighterOnRobinhoodChainTrades:
         symbol: str,
         *,
         limit: int | None = 100,
-        side: Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None = None,
+        side: SideBuyOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResponseLighterTradeArray:
@@ -226,7 +224,7 @@ class AsyncLighterOnRobinhoodChainTrades:
         *,
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
-        side: Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None = None,
+        side: SideBuyOrStr | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
@@ -305,7 +303,7 @@ class LighterOnRobinhoodChainTradesWithRawResponse(SecuredRawResponse[RawClient,
         symbol: str,
         *,
         limit: int | None = 100,
-        side: Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None = None,
+        side: SideBuyOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseLighterTradeArray, GetRhLighterRecentTradesErrorBody]:
@@ -346,10 +344,7 @@ class LighterOnRobinhoodChainTradesWithRawResponse(SecuredRawResponse[RawClient,
             http_method="GET",
             url_template=self._server.default("/v1/rh-lighter/trades/{symbol}/recent"),
             path_params=[param[str]("symbol", symbol)],
-            query_params=[
-                param[int | None]("limit", limit),
-                param[Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None]("side", side),
-            ],
+            query_params=[param[int | None]("limit", limit), param[SideBuyOrStr | None]("side", side)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[ApiResponseLighterTradeArray],
@@ -363,7 +358,7 @@ class LighterOnRobinhoodChainTradesWithRawResponse(SecuredRawResponse[RawClient,
         *,
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
-        side: Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None = None,
+        side: SideBuyOrStr | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
@@ -419,7 +414,7 @@ class LighterOnRobinhoodChainTradesWithRawResponse(SecuredRawResponse[RawClient,
             query_params=[
                 param[TimeInput | TimeInputDict | None]("start", start),
                 param[TimeInput | TimeInputDict | None]("end", end),
-                param[Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None]("side", side),
+                param[SideBuyOrStr | None]("side", side),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
             ],
@@ -437,7 +432,7 @@ class AsyncLighterOnRobinhoodChainTradesWithRawResponse(SecuredRawResponse[Async
         symbol: str,
         *,
         limit: int | None = 100,
-        side: Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None = None,
+        side: SideBuyOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseLighterTradeArray, GetRhLighterRecentTradesErrorBody]:
@@ -478,10 +473,7 @@ class AsyncLighterOnRobinhoodChainTradesWithRawResponse(SecuredRawResponse[Async
             http_method="GET",
             url_template=self._server.default("/v1/rh-lighter/trades/{symbol}/recent"),
             path_params=[param[str]("symbol", symbol)],
-            query_params=[
-                param[int | None]("limit", limit),
-                param[Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None]("side", side),
-            ],
+            query_params=[param[int | None]("limit", limit), param[SideBuyOrStr | None]("side", side)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[ApiResponseLighterTradeArray],
@@ -495,7 +487,7 @@ class AsyncLighterOnRobinhoodChainTradesWithRawResponse(SecuredRawResponse[Async
         *,
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
-        side: Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None = None,
+        side: SideBuyOrStr | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
@@ -551,7 +543,7 @@ class AsyncLighterOnRobinhoodChainTradesWithRawResponse(SecuredRawResponse[Async
             query_params=[
                 param[TimeInput | TimeInputDict | None]("start", start),
                 param[TimeInput | TimeInputDict | None]("end", end),
-                param[Side10XArchiveLighterOnRobinhoodChainTradesApiOrStr | None]("side", side),
+                param[SideBuyOrStr | None]("side", side),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
             ],

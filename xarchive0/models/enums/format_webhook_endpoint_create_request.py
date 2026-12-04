@@ -4,7 +4,7 @@ from typing import Annotated, TypeAlias
 from ...core import open_enum_validator
 
 
-class Format2(str, Enum):
+class FormatWebhookEndpointCreateRequest(str, Enum):
     """Delivery format. Omit it to detect from the URL: a Discord webhook URL becomes ``discord``, a Slack
     incoming-webhook URL becomes ``slack``, anything else ``json``. Case-insensitive. Telegram endpoints are created by
     connecting a chat, not here."""
@@ -16,4 +16,6 @@ class Format2(str, Enum):
     __str__ = str.__str__
 
 
-Format2OrStr: TypeAlias = Annotated[Format2 | str, open_enum_validator(Format2)]
+FormatWebhookEndpointCreateRequestOrStr: TypeAlias = Annotated[
+    FormatWebhookEndpointCreateRequest | str, open_enum_validator(FormatWebhookEndpointCreateRequest)
+]

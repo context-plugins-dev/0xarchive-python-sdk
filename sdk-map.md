@@ -71,7 +71,7 @@ Every API group is a property on the client (e.g. `client.data_quality`). Every 
 | `hooks` | `Sequence[SdkHook] \| SdkHooksDict \| None` | `Sequence[AsyncSdkHook] \| AsyncSdkHooksDict \| None` | `None` |
 | `custom_http_client` | `HttpClient \| None` | — | `None` |
 | `custom_async_http_client` | — | `AsyncHttpClient \| None` | `None` |
-| `api_key_auth` | `str \| None` | `str \| None` | `None` |
+| `api_key_auth` | `str \| Callable[[], str] \| None` | `str \| Callable[[], Awaitable[str]] \| None` | `None` |
 
 The types those columns name — where each imports from and, for a credentials dict, its keys:
 
@@ -82,9 +82,11 @@ The types those columns name — where each imports from and, for a credentials 
 | `SdkHook` | `xarchive0.core` | protocol — `before_request(request: HttpRequest, context: HookContext) -> HttpRequest` · `after_response(response: HttpResponse, context: HookContext) -> HttpResponse`; subclass it and override either, or pass plain functions as an `SdkHooksDict` |
 | `SdkHooksDict` | `xarchive0.core` | dict — `on_request`: functions `(HttpRequest, HookContext) -> HttpRequest` · `on_response`: functions `(HttpResponse, HookContext) -> HttpResponse`; both optional, the `on_request` ones run first, any other key is ignored |
 | `HttpClient` | `xarchive0.core` | protocol — `send(request: HttpRequest) -> HttpResponse` · `close()`; `send` returns once the head has arrived and never reads the body, and raises `SdkConnectionError` (from `core`; `SdkTimeoutError` for a timeout) when no response arrives, as the response's reads do for a body they cannot deliver, naming the call as `request.method` and `safe_url(request.url)` — anything else it raises is never retried |
+| `Callable` | `xarchive0.core` | — |
 | `AsyncSdkHook` | `xarchive0.core` | protocol — the same two methods as `async def`, taking `AsyncHookContext` and `AsyncHttpResponse`; `async def` functions go in an `AsyncSdkHooksDict` |
 | `AsyncSdkHooksDict` | `xarchive0.core` | dict — the same two keys, each function `async def`, taking `AsyncHookContext` and, for a response, `AsyncHttpResponse` |
 | `AsyncHttpClient` | `xarchive0.core` | protocol — `async send(request: HttpRequest) -> AsyncHttpResponse` · `async aclose()`; the same obligation, awaited |
+| `Awaitable` | `xarchive0.core` | — |
 
 ### Retries — on by default
 
@@ -305,14 +307,14 @@ Sub-pages chunk per `###` block: each block is self-contained given the table ab
 
 | Group | Count | Directory (module = `<type_name>.py`) |
 | --- | --- | --- |
-| Models (`SdkBaseModel` pydantic classes) | 265 | `xarchive0/models/` |
+| Models (`SdkBaseModel` pydantic classes) | 262 | `xarchive0/models/` |
 | Enums (`Enum` over `str` / `int`) — Python member names + wire values | 59 | `xarchive0/models/enums/` |
 | Unions (plain) — `TypeAlias` over the arms | 7 | `xarchive0/models/unions/` |
 | Error aliases (one per Case A operation) | 220 | `xarchive0/errors/` |
 
 Conventions: a model is a `SdkBaseModel` (pydantic) class; a field whose wire name differs from its Python name carries it as `Field(alias=…)` (`class_` ↔ `"class"`) — read the alias off the field rather than deriving it. An omittable field is annotated `Optional[T]` and defaults to `UNSET`, and one that may also be explicitly null is `OptionalNullable[T]`; both come from `core` and neither is `typing.Optional` — there is no `None` arm unless the spec declared the property nullable, so passing `None` to the first is a type error rather than a value that serializes.
 
-Every model, enum and union also has an **input companion**, exported beside it from the same package (`AccountSummary` ↔ `AccountSummaryDict`). Wherever a signature names the companion you may pass either the model instance or a plain dict with the same keys, whichever reads better at the call site. An enum is a real `Enum` subclass over `str` / `int`; its companion is spelled `<Name>OrStr` or `<Name>OrInt` (`XArchiveVersion0` ↔ `XArchiveVersion0OrStr`) and additionally accepts a wire value this SDK version does not know. A union is a `TypeAlias` over its arms.
+Every model, enum and union also has an **input companion**, exported beside it from the same package (`AccountSummary` ↔ `AccountSummaryDict`). Wherever a signature names the companion you may pass either the model instance or a plain dict with the same keys, whichever reads better at the call site. An enum is a real `Enum` subclass over `str` / `int`; its companion is spelled `<Name>OrStr` or `<Name>OrInt` (`XArchiveVersion0` ↔ `XArchiveVersion0OrStr`) and additionally accepts a wire value this SDK version does not know. A union is a `TypeAlias` over its arms, ending in `Unknown`: a value this SDK version does not know, kept as it arrived in `.root` and sent back unchanged. An untagged one takes the first arm, in the order listed, that accepts the value.
 
 Import paths by content type (`from <package> import <Name>`):
 
@@ -330,14 +332,14 @@ Import paths by content type (`from <package> import <Name>`):
 
 ## Servers & auth
 
-**API key (header `X-API-Key`).** Pass `api_key_auth="<api_key>"`; sent as the `X-API-Key` request header.
+**API key (header `X-API-Key`).** Pass `api_key_auth="<api_key>"`, or a function returning it; sent as the `X-API-Key` request header. A function is called on every request (an `async def` on the async client) and must return the credential: one that returns `None` or an empty string raises `AuthSchemeError` before anything is sent, as an empty string passed directly does. Left unset in code, it is read from `XARCHIVE0_API_KEY_AUTH`.
 
 Operation blocks name their scheme in an **Auth** bullet; an operation whose spec declares no scheme carries no such bullet.
 
 - `AND` — every scheme listed must be configured for the call to succeed.
 - `OR` — any one of the schemes listed can be used; the first one you configured is the one sent, in the order listed.
 
-A scheme you did not configure is skipped silently rather than raising, and the request is sent anyway — so an authentication failure can mean no credential was sent rather than a bad one.
+A credential an operation requires but you did not configure fails that call with `AuthSchemeError` before anything is sent, naming the missing keyword; it is never sent anonymously. A keyword left unset in code is read from its environment variables once, when the client is built; a blank variable counts as unset, and a credentials object is read only when every member it requires is set. A `401` to a token the SDK issued drops that token and re-sends the call once with a fresh one; a `401` to a Basic, bearer or API-key credential is returned as it is.
 
 **One environment, one server** (`xarchive0/server/server_config.py`). The spec declares a single environment, so no `environment` keyword exists; the base URL and its override point:
 

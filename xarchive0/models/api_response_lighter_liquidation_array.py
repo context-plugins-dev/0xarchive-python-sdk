@@ -4,9 +4,9 @@ from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, SdkBaseModel
 from .lighter_liquidation import LighterLiquidation, LighterLiquidationDict
-from .meta10_x_archive_lighter_liquidations_api import (
-    Meta10XArchiveLighterLiquidationsApi,
-    Meta10XArchiveLighterLiquidationsApiDict,
+from .meta_api_response_lighter_liquidation_array import (
+    MetaApiResponseLighterLiquidationArray,
+    MetaApiResponseLighterLiquidationArrayDict,
 )
 
 
@@ -15,10 +15,10 @@ class ApiResponseLighterLiquidationArray(SdkBaseModel):
 
     success: Optional[bool] = UNSET
     data: Optional[list[LighterLiquidation]] = UNSET
-    meta: Optional[Meta10XArchiveLighterLiquidationsApi] = UNSET
+    meta: Optional[MetaApiResponseLighterLiquidationArray] = UNSET
 
 
 class ApiResponseLighterLiquidationArrayDict(TypedDict):
     success: NotRequired[bool]
     data: NotRequired[list[LighterLiquidationDict]]
-    meta: NotRequired[Meta10XArchiveLighterLiquidationsApiDict]
+    meta: NotRequired[MetaApiResponseLighterLiquidationArrayDict]

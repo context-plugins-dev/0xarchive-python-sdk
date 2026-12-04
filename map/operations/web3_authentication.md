@@ -86,7 +86,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 - **Returns (parsed)**: `Web3SubscribeResponse`
 - **Returns (raw)**: `ApiResult[Web3SubscribeResponse, Web3SubscribeErrorBody]`
 - **Error**: `Web3SubscribeErrorBody` — **Case A (typed)**
-- **Error arms**: `V1Web3Subscribe402Error1` [402] · `Web3ErrorResponse` [403] · `Error` [429] · `RawError` [anything unmapped]
+- **Error arms**: `V1Web3Subscribe402ErrorWeb3Subscribe` [402] · `Web3ErrorResponse` [403] · `Error` [429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
@@ -94,7 +94,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 | `Web3SubscribeRequestDict` | `xarchive0/models/web3_subscribe_request.py` |
 | `Web3SubscribeResponse` | `xarchive0/models/web3_subscribe_response.py` |
 | `Web3SubscribeErrorBody` | `xarchive0/errors/web3_subscribe_error.py` |
-| `V1Web3Subscribe402Error1` | `xarchive0/models/v1_web3_subscribe402_error1.py` |
+| `V1Web3Subscribe402ErrorWeb3Subscribe` | `xarchive0/models/v1_web3_subscribe402_error_web3_subscribe.py` |
 | `Web3ErrorResponse` | `xarchive0/models/web3_error_response.py` |
 | `Error` | `xarchive0/models/error.py` |
 
