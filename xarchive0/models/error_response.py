@@ -38,7 +38,8 @@ class ErrorResponse(SdkBaseModel):
     | ``invalid_cursor`` | 400 | The ``cursor`` is malformed, stale, or was issued for other filters. Restart pagination
         without a cursor. Trades, liquidations, L2 and L4 diffs, order history and TP/SL routes currently return the
         first page for a malformed cursor instead. |
-    | ``invalid_time_range`` | 400 | ``start`` is after ``end``, or a time value could not be parsed. |
+    | ``invalid_time_range`` | 400 | ``start`` is after ``end``, a time value could not be parsed, or an order-book
+        ``timestamp`` is outside the supported range. |
     | ``range_before_coverage`` | 400 | The whole requested range ends before the first instant this dataset is served
         from. |
     | ``historical_range_exceeded`` | 403 | The requested span is longer than the plan allows in one request or replay.
@@ -51,7 +52,8 @@ class ErrorResponse(SdkBaseModel):
     | ``not_found`` | 404 | The route exists but the requested resource (for example an incident, endpoint or outcome
         id) does not. |
     | ``unauthorized`` | 401 | The API key is missing or invalid. |
-    | ``forbidden`` | 403 | The key is valid but not allowed to make this request. |
+    | ``forbidden`` | 403 | The key is valid but not allowed to make this request, including a dataset its plan does not
+        include: ``datatype``, ``required_plans`` and ``upgrade_url`` name it. A refused request is not charged. |
     | ``insufficient_credits`` | 429 | The monthly credit allowance is spent (402 on pay-per-request routes). |
     | ``rate_limited`` | 429 | Too many requests or concurrent queries. Retry after the interval in the rate-limit
         headers. |
@@ -120,7 +122,8 @@ class ErrorResponse(SdkBaseModel):
     """``unsupported_for_venue`` only: the venue the request asked."""
 
     datatype: Optional[str] = UNSET
-    """``unsupported_for_venue`` only: the datatype the request asked for, as ``GET /v1/capabilities`` names it."""
+    """``unsupported_for_venue`` and plan refusals (``forbidden``): the datatype the request asked for, as ``GET
+    /v1/capabilities`` names it."""
 
     available_on: Optional[list[AvailableOn]] = UNSET
     """``unsupported_for_venue`` only: the venues and routes that serve the datatype."""
@@ -136,6 +139,12 @@ class ErrorResponse(SdkBaseModel):
 
     suggestion: Optional[Suggestion] = UNSET
     """Present when the symbol exists on another venue: where to request it instead."""
+
+    required_plans: Optional[list[str]] = UNSET
+    """Plan refusals (``forbidden``) only: the plans that include the datatype."""
+
+    upgrade_url: Optional[str] = UNSET
+    """Plan refusals (``forbidden``) only: where to change plan."""
 
 
 class ErrorResponseDict(TypedDict):
@@ -153,3 +162,5 @@ class ErrorResponseDict(TypedDict):
     credits_limit: NotRequired[int]
     max_concurrent: NotRequired[int]
     suggestion: NotRequired[SuggestionDict]
+    required_plans: NotRequired[list[str]]
+    upgrade_url: NotRequired[str]

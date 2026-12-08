@@ -10,35 +10,41 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/hyperliquid/hip3/orderbook/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_hip3_orderbook(symbol: str, *, timestamp: int | None = None, depth: int | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_hip3_orderbook(symbol: str, *, timestamp: TimeInput | TimeInputDict | None = None, depth: int | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `timestamp` — query · `depth` — query
+- **Params**: `symbol` — path · `timestamp` — query · `depth` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseOrderBook`
 - **Returns (raw)**: `ApiResult[ApiResponseOrderBook, GetHip3OrderbookErrorBody]`
 - **Error**: `GetHip3OrderbookErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 404, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 403, 404, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseOrderBook` | `xarchive0/models/api_response_order_book.py` |
 | `GetHip3OrderbookErrorBody` | `xarchive0/errors/get_hip3_orderbook_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 
 ### client.hip3_builder_perps_order_book.get_hip3_orderbook_history
 
 - **Route**: `GET /v1/hyperliquid/hip3/orderbook/{symbol}/history`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_hip3_orderbook_history(symbol: str, *, start: int | None = None, end: int | None = None, cursor: int | None = None, limit: int | None = 100, depth: int | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_hip3_orderbook_history(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, limit: int | None = 100, depth: int | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `depth` — query
+- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `depth` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseOrderBookArray`
 - **Returns (raw)**: `ApiResult[ApiResponseOrderBookArray, GetHip3OrderbookHistoryErrorBody]`
 - **Error**: `GetHip3OrderbookHistoryErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseOrderBookArray` | `xarchive0/models/api_response_order_book_array.py` |
 | `GetHip3OrderbookHistoryErrorBody` | `xarchive0/errors/get_hip3_orderbook_history_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, OptionalNullable, RFC3339DateTime, SdkBaseModel
-from .enums.side0_x_archive_hip3_builder_perps_trades_api import Side0XArchiveHip3BuilderPerpsTradesApiOrStr
+from .enums.side0_xarchive_hip3_builder_perps_trades_api import Side0XarchiveHip3BuilderPerpsTradesApiOrStr
 
 
 class Trade(SdkBaseModel):
@@ -15,7 +15,7 @@ class Trade(SdkBaseModel):
     coin: str
     """Trading pair symbol (deprecated, use symbol instead)"""
 
-    side: Side0XArchiveHip3BuilderPerpsTradesApiOrStr
+    side: Side0XarchiveHip3BuilderPerpsTradesApiOrStr
     """Trade side: 'B' (buy) or 'A' (sell/ask)"""
 
     price: str
@@ -76,7 +76,7 @@ class Trade(SdkBaseModel):
 
     priority_gas: OptionalNullable[float] = UNSET
     """Priority fee burned in HYPE (not USDC) for write priority on the Hyperliquid validator queue. Independent of
-    builder_fee and deployer_fee — paid to the network, not to a builder or deployer. Present only when the order paid
+    builder_fee and deployer_fee: paid to the network, not to a builder or deployer. Present only when the order paid
     for priority."""
 
     cloid: OptionalNullable[str] = UNSET
@@ -89,7 +89,7 @@ class Trade(SdkBaseModel):
 class TradeDict(TypedDict):
     symbol: str
     coin: str
-    side: Side0XArchiveHip3BuilderPerpsTradesApiOrStr
+    side: Side0XarchiveHip3BuilderPerpsTradesApiOrStr
     price: str
     size: str
     timestamp: RFC3339DateTime

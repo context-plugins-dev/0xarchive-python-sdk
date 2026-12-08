@@ -13,15 +13,15 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 - **Signature**: `def get_current_rh_lighter_open_interest(symbol: str, *, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `x_archive_version0` — header `0xArchive-Version`
-- **Returns (parsed)**: `ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi`
-- **Returns (raw)**: `ApiResult[ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi, GetCurrentRhLighterOpenInterestErrorBody]`
+- **Returns (parsed)**: `ApiResponseOpenInterest`
+- **Returns (raw)**: `ApiResult[ApiResponseOpenInterest, GetCurrentRhLighterOpenInterestErrorBody]`
 - **Error**: `GetCurrentRhLighterOpenInterestErrorBody` — **Case A (typed)**
 - **Error arms**: `ErrorResponse` [400, 401, 404, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
-| `ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi` | `xarchive0/models/api_response_open_interest0_x_archive_lighter_on_robinhood_chain_open_interest_api.py` |
+| `ApiResponseOpenInterest` | `xarchive0/models/api_response_open_interest.py` |
 | `GetCurrentRhLighterOpenInterestErrorBody` | `xarchive0/errors/get_current_rh_lighter_open_interest_error.py` |
 | `ErrorResponse` | `xarchive0/models/error_response.py` |
 
@@ -29,11 +29,11 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/rh-lighter/openinterest/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_rh_lighter_open_interest(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, limit: int | None = 100, interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_rh_lighter_open_interest(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, limit: int | None = 100, interval: IntervalOrStr | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `interval` — query · `x_archive_version0` — header `0xArchive-Version`
-- **Returns (parsed)**: `ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi`
-- **Returns (raw)**: `ApiResult[ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi, GetRhLighterOpenInterestErrorBody]`
+- **Returns (parsed)**: `ApiResponseOpenInterestArray`
+- **Returns (raw)**: `ApiResult[ApiResponseOpenInterestArray, GetRhLighterOpenInterestErrorBody]`
 - **Error**: `GetRhLighterOpenInterestErrorBody` — **Case A (typed)**
 - **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
@@ -41,9 +41,9 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 | --- | --- |
 | `TimeInput` | `xarchive0/models/unions/time_input.py` |
 | `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
-| `Interval0XArchiveHyperliquidBreadthApiOrStr` | `xarchive0/models/enums/interval0_x_archive_hyperliquid_breadth_api.py` |
+| `IntervalOrStr` | `xarchive0/models/enums/interval.py` |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
-| `ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi` | `xarchive0/models/api_response_open_interest_array0_x_archive_lighter_on_robinhood_chain_open_interest_api.py` |
+| `ApiResponseOpenInterestArray` | `xarchive0/models/api_response_open_interest_array.py` |
 | `GetRhLighterOpenInterestErrorBody` | `xarchive0/errors/get_rh_lighter_open_interest_error.py` |
 | `ErrorResponse` | `xarchive0/models/error_response.py` |
 

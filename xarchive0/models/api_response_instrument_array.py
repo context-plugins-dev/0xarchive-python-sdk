@@ -3,18 +3,20 @@ from __future__ import annotations
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, SdkBaseModel
-from .api_meta import ApiMeta, ApiMetaDict
 from .instrument import Instrument, InstrumentDict
+from .response_meta import ResponseMeta, ResponseMetaDict
 
 
 class ApiResponseInstrumentArray(SdkBaseModel):
     success: Optional[bool] = UNSET
     data: Optional[list[Instrument]] = UNSET
-    meta: Optional[ApiMeta] = UNSET
-    """Response metadata"""
+    meta: Optional[ResponseMeta] = UNSET
+    """Response metadata. Every 2xx JSON response carries ``meta.request_id``; list payloads add ``count``; cursor-paged
+    routes add ``has_more`` and, when another page follows, ``next_cursor``; per-symbol routes add ``symbol`` and
+    ``venue``. Fields that do not apply to a route are omitted."""
 
 
 class ApiResponseInstrumentArrayDict(TypedDict):
     success: NotRequired[bool]
     data: NotRequired[list[InstrumentDict]]
-    meta: NotRequired[ApiMetaDict]
+    meta: NotRequired[ResponseMetaDict]

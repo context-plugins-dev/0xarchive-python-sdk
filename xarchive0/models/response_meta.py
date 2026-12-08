@@ -53,7 +53,14 @@ class ResponseMeta(SdkBaseModel):
 
     preliminary_row_count: OptionalNullable[int] = UNSET
     """Number of preliminary rows in this response, on routes that intentionally serve preliminary data (Lighter
-    ``/recent``)."""
+    ``/recent``, trade intent)."""
+
+    built_through: Optional[RFC3339DateTime] = UNSET
+    """Trade intent: how far the series is built. A second without a record had no trades up to this instant; after it
+    nothing is known yet."""
+
+    as_of: Optional[RFC3339DateTime] = UNSET
+    """Positioning: the 5-minute close the records describe, equal to each record's ``window_end``."""
 
 
 class ResponseMetaDict(TypedDict):
@@ -69,3 +76,5 @@ class ResponseMetaDict(TypedDict):
     requested_end: NotRequired[RFC3339DateTime | None]
     clamped_to: NotRequired[RFC3339DateTime | None]
     preliminary_row_count: NotRequired[int | None]
+    built_through: NotRequired[RFC3339DateTime]
+    as_of: NotRequired[RFC3339DateTime]

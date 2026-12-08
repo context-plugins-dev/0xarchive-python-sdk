@@ -10,33 +10,36 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/lighter/instruments/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_lighter_instrument(symbol: str, *, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_lighter_instrument(symbol: str, *, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path
+- **Params**: `symbol` — path · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseLighterInstrument`
 - **Returns (raw)**: `ApiResult[ApiResponseLighterInstrument, GetLighterInstrumentErrorBody]`
 - **Error**: `GetLighterInstrumentErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 404, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 404, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseLighterInstrument` | `xarchive0/models/api_response_lighter_instrument.py` |
 | `GetLighterInstrumentErrorBody` | `xarchive0/errors/get_lighter_instrument_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 
 ### client.lighter_instruments.list_lighter_instruments
 
 - **Route**: `GET /v1/lighter/instruments`
 - **Auth**: `api_key_auth`
-- **Signature**: `def list_lighter_instruments(*, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def list_lighter_instruments(*, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Params**: `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseLighterInstrumentArray`
 - **Returns (raw)**: `ApiResult[ApiResponseLighterInstrumentArray, ListLighterInstrumentsErrorBody]`
 - **Error**: `ListLighterInstrumentsErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [401, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseLighterInstrumentArray` | `xarchive0/models/api_response_lighter_instrument_array.py` |
 | `ListLighterInstrumentsErrorBody` | `xarchive0/errors/list_lighter_instruments_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 

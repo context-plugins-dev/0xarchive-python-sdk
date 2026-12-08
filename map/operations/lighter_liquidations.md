@@ -10,36 +10,42 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/lighter/liquidations/{symbol}/volume`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_lighter_liquidation_volume(symbol: str, *, start: int | None = None, end: int | None = None, cursor: str | None = None, limit: int | None = 100, interval: IntervalOrStr | None = Interval._1H, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_lighter_liquidation_volume(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, limit: int | None = 100, interval: IntervalOrStr | None = Interval._1H, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `interval` — query
-- **Returns (parsed)**: `ApiResponseLiquidationVolumeArray`
-- **Returns (raw)**: `ApiResult[ApiResponseLiquidationVolumeArray, GetLighterLiquidationVolumeErrorBody]`
+- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `interval` — query · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponseLighterLiquidationVolumeArray`
+- **Returns (raw)**: `ApiResult[ApiResponseLighterLiquidationVolumeArray, GetLighterLiquidationVolumeErrorBody]`
 - **Error**: `GetLighterLiquidationVolumeErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
 | `IntervalOrStr` | `xarchive0/models/enums/interval.py` |
-| `ApiResponseLiquidationVolumeArray` | `xarchive0/models/api_response_liquidation_volume_array.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponseLighterLiquidationVolumeArray` | `xarchive0/models/api_response_lighter_liquidation_volume_array.py` |
 | `GetLighterLiquidationVolumeErrorBody` | `xarchive0/errors/get_lighter_liquidation_volume_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 
 ### client.lighter_liquidations.get_lighter_liquidations
 
 - **Route**: `GET /v1/lighter/liquidations/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_lighter_liquidations(symbol: str, *, start: int | None = None, end: int | None = None, cursor: str | None = None, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_lighter_liquidations(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, limit: int | None = 100, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query
+- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseLighterLiquidationArray`
 - **Returns (raw)**: `ApiResult[ApiResponseLighterLiquidationArray, GetLighterLiquidationsErrorBody]`
 - **Error**: `GetLighterLiquidationsErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseLighterLiquidationArray` | `xarchive0/models/api_response_lighter_liquidation_array.py` |
 | `GetLighterLiquidationsErrorBody` | `xarchive0/errors/get_lighter_liquidations_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 

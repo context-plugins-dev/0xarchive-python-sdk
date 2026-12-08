@@ -10,33 +10,36 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/hyperliquid/instruments/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_hyperliquid_instrument(symbol: str, *, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_hyperliquid_instrument(symbol: str, *, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path
+- **Params**: `symbol` — path · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseInstrument`
 - **Returns (raw)**: `ApiResult[ApiResponseInstrument, GetHyperliquidInstrumentErrorBody]`
 - **Error**: `GetHyperliquidInstrumentErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 404, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 404, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseInstrument` | `xarchive0/models/api_response_instrument.py` |
 | `GetHyperliquidInstrumentErrorBody` | `xarchive0/errors/get_hyperliquid_instrument_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 
 ### client.hyperliquid_instruments.list_hyperliquid_instruments
 
 - **Route**: `GET /v1/hyperliquid/instruments`
 - **Auth**: `api_key_auth`
-- **Signature**: `def list_hyperliquid_instruments(*, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def list_hyperliquid_instruments(*, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Params**: `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseInstrumentArray`
 - **Returns (raw)**: `ApiResult[ApiResponseInstrumentArray, ListHyperliquidInstrumentsErrorBody]`
 - **Error**: `ListHyperliquidInstrumentsErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [401, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseInstrumentArray` | `xarchive0/models/api_response_instrument_array.py` |
 | `ListHyperliquidInstrumentsErrorBody` | `xarchive0/errors/list_hyperliquid_instruments_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 

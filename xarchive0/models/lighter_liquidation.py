@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from typing_extensions import TypedDict
+from typing_extensions import NotRequired, TypedDict
 
-from ..core import SdkBaseModel
+from ..core import UNSET, Optional, SdkBaseModel
+from .unions.timestamp_lighter_liquidation import TimestampLighterLiquidation, TimestampLighterLiquidationDict
 
 
 class LighterLiquidation(SdkBaseModel):
@@ -13,8 +14,12 @@ class LighterLiquidation(SdkBaseModel):
     symbol: str
     """Trading pair symbol"""
 
-    timestamp: int
-    """Liquidation timestamp in Unix epoch milliseconds"""
+    timestamp: TimestampLighterLiquidation
+    """Liquidation time. By default an integer, Unix milliseconds. With ``0xArchive-Version: 2026-10-01`` an RFC 3339
+    UTC string with millisecond precision, and the integer moves to ``timestamp_ms``."""
+
+    timestamp_ms: Optional[int] = UNSET
+    """With ``0xArchive-Version: 2026-10-01`` only: ``timestamp`` as Unix milliseconds."""
 
     transaction_time_us: int
     """Intra-block transaction time in microseconds"""
@@ -98,15 +103,18 @@ class LighterLiquidation(SdkBaseModel):
     """Lighter settlement transaction hash (fixed-width hex)"""
 
     raw_json: str
-    """Raw upstream payload as received from Lighter."""
+    """Raw upstream payload as received from Lighter. Empty for rows backfilled from the venue's finalized export
+    (``source: "bucket"``, Lighter on Robinhood Chain)."""
 
     source: str
-    """Row provenance"""
+    """Row provenance: ``ws`` for live capture; ``bucket`` for rows backfilled from the venue's finalized export
+    (Lighter on Robinhood Chain), which carry an empty ``raw_json``."""
 
 
 class LighterLiquidationDict(TypedDict):
     symbol: str
-    timestamp: int
+    timestamp: TimestampLighterLiquidationDict
+    timestamp_ms: NotRequired[int]
     transaction_time_us: int
     trade_id: int
     liquidation_type: str

@@ -5,7 +5,7 @@ from uuid import UUID
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, OptionalNullable, RFC3339DateTime, SdkBaseModel
-from .enums.status0_x_archive_webhooks_subscriptions_api import Status0XArchiveWebhooksSubscriptionsApiOrStr
+from .enums.status0_xarchive_webhooks_subscriptions_api import Status0XarchiveWebhooksSubscriptionsApiOrStr
 from .webhook_subscription_config import WebhookSubscriptionConfig, WebhookSubscriptionConfigDict
 
 
@@ -33,7 +33,7 @@ class WebhookSubscription(SdkBaseModel):
     created_at: RFC3339DateTime
     """When the rule was created."""
 
-    status: Status0XArchiveWebhooksSubscriptionsApiOrStr
+    status: Status0XarchiveWebhooksSubscriptionsApiOrStr
     """``active`` is serving. ``auto_paused`` means delivery was paused for you and nothing is being sent; it stays
     paused until you resume it."""
 
@@ -84,7 +84,7 @@ class WebhookSubscriptionDict(TypedDict):
     filters: WebhookSubscriptionConfigDict
     enabled: bool
     created_at: RFC3339DateTime
-    status: Status0XArchiveWebhooksSubscriptionsApiOrStr
+    status: Status0XarchiveWebhooksSubscriptionsApiOrStr
     pause_message: NotRequired[str]
     paused_at: NotRequired[RFC3339DateTime | None]
     pause_reason: NotRequired[str | None]

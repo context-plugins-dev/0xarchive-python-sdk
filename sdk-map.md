@@ -10,7 +10,7 @@
 | Root package | `xarchive0` |
 | Distribution name | `xarchive0` |
 | Requires | Python 3.10 or later |
-| API spec version | `1.6.1` |
+| API spec version | `1.16.0` |
 | Generator | APIMatic |
 
 Staleness check: the API spec version above changes when the SDK is regenerated from a new spec, and the package version is what `pip show` reports for the installed SDK. If a lookup here fails at import, re-read the module named in the row.
@@ -26,7 +26,9 @@ All `Source` paths on this map and its sub-pages are relative to the **SDK root*
 ```python
 from xarchive0 import Xarchive0Client
 
-client = Xarchive0Client(api_key_auth="YOUR_API_KEY")
+client = Xarchive0Client(
+    api_key_auth="YOUR_API_KEY", bearer_auth="YOUR_BEARER_TOKEN", browser_session_cookie_auth="YOUR_API_KEY"
+)
 
 # TODO: call endpoints here -- see api-reference.md
 
@@ -44,7 +46,9 @@ from xarchive0 import AsyncXarchive0Client
 
 
 async def main() -> None:
-    client = AsyncXarchive0Client(api_key_auth="YOUR_API_KEY")
+    client = AsyncXarchive0Client(
+        api_key_auth="YOUR_API_KEY", bearer_auth="YOUR_BEARER_TOKEN", browser_session_cookie_auth="YOUR_API_KEY"
+    )
     # TODO: call endpoints here, awaiting each -- see api-reference.md
     await client.aclose()
 
@@ -72,6 +76,8 @@ Every API group is a property on the client (e.g. `client.data_quality`). Every 
 | `custom_http_client` | `HttpClient \| None` | — | `None` |
 | `custom_async_http_client` | — | `AsyncHttpClient \| None` | `None` |
 | `api_key_auth` | `str \| Callable[[], str] \| None` | `str \| Callable[[], Awaitable[str]] \| None` | `None` |
+| `bearer_auth` | `str \| Callable[[], str] \| None` | `str \| Callable[[], Awaitable[str]] \| None` | `None` |
+| `browser_session_cookie_auth` | `str \| Callable[[], str] \| None` | `str \| Callable[[], Awaitable[str]] \| None` | `None` |
 
 The types those columns name — where each imports from and, for a credentials dict, its keys:
 
@@ -168,11 +174,11 @@ Typed error bodies (the arms of a Case A alias) are ordinary models — no speci
 
 ```python
 try:
-    response = client.data_quality.get_data_quality_coverage()
+    response = client.data_quality.get_data_quality_coverage(x_archive_version0=XArchiveVersion0._2026_10_01)
 except ApiError as e:
     # Case A — typed error: e.error is GetDataQualityCoverageErrorBody.
     match e.error:
-        case Error():
+        case ErrorResponse():
             # Handle 401.
             print(e.status_code, e.error)
         case RawError():
@@ -200,11 +206,11 @@ except Exception as e:
     raise e
 ```
 
-**Raw (`.with_raw_response`) variants: present on every operation** — the same call returns `ApiResult` instead of raising, with the same body on `Failure.error`. Of **221 operations**, **220 are Case A (typed)** and **1 is Case B (raw)**.
+**Raw (`.with_raw_response`) variants: present on every operation** — the same call returns `ApiResult` instead of raising, with the same body on `Failure.error`. Of **239 operations**, **238 are Case A (typed)** and **1 is Case B (raw)**.
 
 ---
 
-## Operations — by controller (72 pages, 221 operations)
+## Operations — by controller (72 pages, 239 operations)
 
 Each links to a sub-page with one block per operation, headed by its full accessor path: the HTTP verb and route (for a mock, a raw request or a provider-side log — never reconstruct it from the method name), the sync parsed signature with its required positional parameters, each parameter's role and — where it differs — wire name, both return types, and its error case — **Case A** names the alias and the status each arm maps from, **Case B** names `RawError`. Every block also carries a **Type sources** table — every *generated* type it names, with the module that declares it. A runtime type — a file alias, a date/time or byte converter — is not listed there.
 
@@ -226,10 +232,10 @@ Sub-pages chunk per `###` block: each block is self-contained given the table ab
 
 | Controller | Class | Ops | Page |
 | --- | --- | --- | --- |
-| `client.data_quality` | `DataQuality` / `AsyncDataQuality` | 8 | [map/operations/data_quality.md](map/operations/data_quality.md) |
+| `client.data_quality` | `DataQuality` / `AsyncDataQuality` | 9 | [map/operations/data_quality.md](map/operations/data_quality.md) |
 | `client.hip3_liquidations` | `Hip3Liquidations` / `AsyncHip3Liquidations` | 2 | [map/operations/hip3_liquidations.md](map/operations/hip3_liquidations.md) |
 | `client.hip3_orders` | `Hip3Orders` / `AsyncHip3Orders` | 2 | [map/operations/hip3_orders.md](map/operations/hip3_orders.md) |
-| `client.hip3_builder_perps_breadth` | `Hip3BuilderPerpsBreadth` / `AsyncHip3BuilderPerpsBreadth` | 2 | [map/operations/hip3_builder_perps_breadth.md](map/operations/hip3_builder_perps_breadth.md) |
+| `client.hip3_builder_perps_breadth` | `Hip3BuilderPerpsBreadth` / `AsyncHip3BuilderPerpsBreadth` | 4 | [map/operations/hip3_builder_perps_breadth.md](map/operations/hip3_builder_perps_breadth.md) |
 | `client.hip3_builder_perps_candles` | `Hip3BuilderPerpsCandles` / `AsyncHip3BuilderPerpsCandles` | 1 | [map/operations/hip3_builder_perps_candles.md](map/operations/hip3_builder_perps_candles.md) |
 | `client.hip3_builder_perps_convenience` | `Hip3BuilderPerpsConvenience` / `AsyncHip3BuilderPerpsConvenience` | 4 | [map/operations/hip3_builder_perps_convenience.md](map/operations/hip3_builder_perps_convenience.md) |
 | `client.hip3_builder_perps_full_depth_l2_order_book` | `Hip3BuilderPerpsFullDepthL2OrderBook` / `AsyncHip3BuilderPerpsFullDepthL2OrderBook` | 3 | [map/operations/hip3_builder_perps_full_depth_l2_order_book.md](map/operations/hip3_builder_perps_full_depth_l2_order_book.md) |
@@ -240,20 +246,20 @@ Sub-pages chunk per `###` block: each block is self-contained given the table ab
 | `client.hip3_builder_perps_open_interest` | `Hip3BuilderPerpsOpenInterest` / `AsyncHip3BuilderPerpsOpenInterest` | 2 | [map/operations/hip3_builder_perps_open_interest.md](map/operations/hip3_builder_perps_open_interest.md) |
 | `client.hip3_builder_perps_oracle` | `Hip3BuilderPerpsOracle` / `AsyncHip3BuilderPerpsOracle` | 2 | [map/operations/hip3_builder_perps_oracle.md](map/operations/hip3_builder_perps_oracle.md) |
 | `client.hip3_builder_perps_order_book` | `Hip3BuilderPerpsOrderBook` / `AsyncHip3BuilderPerpsOrderBook` | 2 | [map/operations/hip3_builder_perps_order_book.md](map/operations/hip3_builder_perps_order_book.md) |
-| `client.hip3_builder_perps_orders` | `Hip3BuilderPerpsOrders` / `AsyncHip3BuilderPerpsOrders` | 3 | [map/operations/hip3_builder_perps_orders.md](map/operations/hip3_builder_perps_orders.md) |
-| `client.hip3_builder_perps_positions` | `Hip3BuilderPerpsPositions` / `AsyncHip3BuilderPerpsPositions` | 8 | [map/operations/hip3_builder_perps_positions.md](map/operations/hip3_builder_perps_positions.md) |
+| `client.hip3_builder_perps_orders` | `Hip3BuilderPerpsOrders` / `AsyncHip3BuilderPerpsOrders` | 5 | [map/operations/hip3_builder_perps_orders.md](map/operations/hip3_builder_perps_orders.md) |
+| `client.hip3_builder_perps_positions` | `Hip3BuilderPerpsPositions` / `AsyncHip3BuilderPerpsPositions` | 9 | [map/operations/hip3_builder_perps_positions.md](map/operations/hip3_builder_perps_positions.md) |
 | `client.hip3_builder_perps_trades` | `Hip3BuilderPerpsTrades` / `AsyncHip3BuilderPerpsTrades` | 2 | [map/operations/hip3_builder_perps_trades.md](map/operations/hip3_builder_perps_trades.md) |
-| `client.hip3_builder_perps_wallets` | `Hip3BuilderPerpsWallets` / `AsyncHip3BuilderPerpsWallets` | 1 | [map/operations/hip3_builder_perps_wallets.md](map/operations/hip3_builder_perps_wallets.md) |
+| `client.hip3_builder_perps_wallets` | `Hip3BuilderPerpsWallets` / `AsyncHip3BuilderPerpsWallets` | 2 | [map/operations/hip3_builder_perps_wallets.md](map/operations/hip3_builder_perps_wallets.md) |
 | `client.hip4_outcomes_candles` | `Hip4OutcomesCandles` / `AsyncHip4OutcomesCandles` | 1 | [map/operations/hip4_outcomes_candles.md](map/operations/hip4_outcomes_candles.md) |
 | `client.hip4_outcomes_convenience` | `Hip4OutcomesConvenience` / `AsyncHip4OutcomesConvenience` | 3 | [map/operations/hip4_outcomes_convenience.md](map/operations/hip4_outcomes_convenience.md) |
 | `client.hip4_outcomes_instruments` | `Hip4OutcomesInstruments` / `AsyncHip4OutcomesInstruments` | 2 | [map/operations/hip4_outcomes_instruments.md](map/operations/hip4_outcomes_instruments.md) |
 | `client.hip4_outcomes_open_interest` | `Hip4OutcomesOpenInterest` / `AsyncHip4OutcomesOpenInterest` | 2 | [map/operations/hip4_outcomes_open_interest.md](map/operations/hip4_outcomes_open_interest.md) |
 | `client.hip4_outcomes_order_book` | `Hip4OutcomesOrderBook` / `AsyncHip4OutcomesOrderBook` | 5 | [map/operations/hip4_outcomes_order_book.md](map/operations/hip4_outcomes_order_book.md) |
-| `client.hip4_outcomes_orders` | `Hip4OutcomesOrders` / `AsyncHip4OutcomesOrders` | 3 | [map/operations/hip4_outcomes_orders.md](map/operations/hip4_outcomes_orders.md) |
+| `client.hip4_outcomes_orders` | `Hip4OutcomesOrders` / `AsyncHip4OutcomesOrders` | 5 | [map/operations/hip4_outcomes_orders.md](map/operations/hip4_outcomes_orders.md) |
 | `client.hip4_outcomes_outcomes` | `Hip4OutcomesOutcomes` / `AsyncHip4OutcomesOutcomes` | 3 | [map/operations/hip4_outcomes_outcomes.md](map/operations/hip4_outcomes_outcomes.md) |
 | `client.hip4_outcomes_questions` | `Hip4OutcomesQuestions` / `AsyncHip4OutcomesQuestions` | 2 | [map/operations/hip4_outcomes_questions.md](map/operations/hip4_outcomes_questions.md) |
 | `client.hip4_outcomes_trades` | `Hip4OutcomesTrades` / `AsyncHip4OutcomesTrades` | 2 | [map/operations/hip4_outcomes_trades.md](map/operations/hip4_outcomes_trades.md) |
-| `client.hyperliquid_breadth` | `HyperliquidBreadth` / `AsyncHyperliquidBreadth` | 2 | [map/operations/hyperliquid_breadth.md](map/operations/hyperliquid_breadth.md) |
+| `client.hyperliquid_breadth` | `HyperliquidBreadth` / `AsyncHyperliquidBreadth` | 4 | [map/operations/hyperliquid_breadth.md](map/operations/hyperliquid_breadth.md) |
 | `client.hyperliquid_candles` | `HyperliquidCandles` / `AsyncHyperliquidCandles` | 1 | [map/operations/hyperliquid_candles.md](map/operations/hyperliquid_candles.md) |
 | `client.hyperliquid_convenience` | `HyperliquidConvenience` / `AsyncHyperliquidConvenience` | 5 | [map/operations/hyperliquid_convenience.md](map/operations/hyperliquid_convenience.md) |
 | `client.hyperliquid_full_depth_l2_order_book` | `HyperliquidFullDepthL2OrderBook` / `AsyncHyperliquidFullDepthL2OrderBook` | 3 | [map/operations/hyperliquid_full_depth_l2_order_book.md](map/operations/hyperliquid_full_depth_l2_order_book.md) |
@@ -263,10 +269,10 @@ Sub-pages chunk per `###` block: each block is self-contained given the table ab
 | `client.hyperliquid_liquidations` | `HyperliquidLiquidations` / `AsyncHyperliquidLiquidations` | 4 | [map/operations/hyperliquid_liquidations.md](map/operations/hyperliquid_liquidations.md) |
 | `client.hyperliquid_open_interest` | `HyperliquidOpenInterest` / `AsyncHyperliquidOpenInterest` | 2 | [map/operations/hyperliquid_open_interest.md](map/operations/hyperliquid_open_interest.md) |
 | `client.hyperliquid_order_book` | `HyperliquidOrderBook` / `AsyncHyperliquidOrderBook` | 2 | [map/operations/hyperliquid_order_book.md](map/operations/hyperliquid_order_book.md) |
-| `client.hyperliquid_orders` | `HyperliquidOrders` / `AsyncHyperliquidOrders` | 5 | [map/operations/hyperliquid_orders.md](map/operations/hyperliquid_orders.md) |
-| `client.hyperliquid_positions` | `HyperliquidPositions` / `AsyncHyperliquidPositions` | 8 | [map/operations/hyperliquid_positions.md](map/operations/hyperliquid_positions.md) |
+| `client.hyperliquid_orders` | `HyperliquidOrders` / `AsyncHyperliquidOrders` | 7 | [map/operations/hyperliquid_orders.md](map/operations/hyperliquid_orders.md) |
+| `client.hyperliquid_positions` | `HyperliquidPositions` / `AsyncHyperliquidPositions` | 9 | [map/operations/hyperliquid_positions.md](map/operations/hyperliquid_positions.md) |
 | `client.hyperliquid_trades` | `HyperliquidTrades` / `AsyncHyperliquidTrades` | 1 | [map/operations/hyperliquid_trades.md](map/operations/hyperliquid_trades.md) |
-| `client.hyperliquid_wallets` | `HyperliquidWallets` / `AsyncHyperliquidWallets` | 1 | [map/operations/hyperliquid_wallets.md](map/operations/hyperliquid_wallets.md) |
+| `client.hyperliquid_wallets` | `HyperliquidWallets` / `AsyncHyperliquidWallets` | 2 | [map/operations/hyperliquid_wallets.md](map/operations/hyperliquid_wallets.md) |
 | `client.hyperliquid_spot` | `HyperliquidSpot` / `AsyncHyperliquidSpot` | 12 | [map/operations/hyperliquid_spot.md](map/operations/hyperliquid_spot.md) |
 | `client.hyperliquid_spot_candles` | `HyperliquidSpotCandles` / `AsyncHyperliquidSpotCandles` | 1 | [map/operations/hyperliquid_spot_candles.md](map/operations/hyperliquid_spot_candles.md) |
 | `client.hyperliquid_spot_order_book` | `HyperliquidSpotOrderBook` / `AsyncHyperliquidSpotOrderBook` | 1 | [map/operations/hyperliquid_spot_order_book.md](map/operations/hyperliquid_spot_order_book.md) |
@@ -290,7 +296,7 @@ Sub-pages chunk per `###` block: each block is self-contained given the table ab
 | `client.lighter_on_robinhood_chain_order_book` | `LighterOnRobinhoodChainOrderBook` / `AsyncLighterOnRobinhoodChainOrderBook` | 2 | [map/operations/lighter_on_robinhood_chain_order_book.md](map/operations/lighter_on_robinhood_chain_order_book.md) |
 | `client.lighter_on_robinhood_chain_positions` | `LighterOnRobinhoodChainPositions` / `AsyncLighterOnRobinhoodChainPositions` | 8 | [map/operations/lighter_on_robinhood_chain_positions.md](map/operations/lighter_on_robinhood_chain_positions.md) |
 | `client.lighter_on_robinhood_chain_trades` | `LighterOnRobinhoodChainTrades` / `AsyncLighterOnRobinhoodChainTrades` | 2 | [map/operations/lighter_on_robinhood_chain_trades.md](map/operations/lighter_on_robinhood_chain_trades.md) |
-| `client.system` | `System` / `AsyncSystem` | 4 | [map/operations/system.md](map/operations/system.md) |
+| `client.system` | `System` / `AsyncSystem` | 7 | [map/operations/system.md](map/operations/system.md) |
 | `client.web3_authentication` | `Web3Authentication` / `AsyncWeb3Authentication` | 6 | [map/operations/web3_authentication.md](map/operations/web3_authentication.md) |
 | `client.webhooks_catalog_and_limits` | `WebhooksCatalogAndLimits` / `AsyncWebhooksCatalogAndLimits` | 2 | [map/operations/webhooks_catalog_and_limits.md](map/operations/webhooks_catalog_and_limits.md) |
 | `client.webhooks_deliveries` | `WebhooksDeliveries` / `AsyncWebhooksDeliveries` | 2 | [map/operations/webhooks_deliveries.md](map/operations/webhooks_deliveries.md) |
@@ -307,10 +313,10 @@ Sub-pages chunk per `###` block: each block is self-contained given the table ab
 
 | Group | Count | Directory (module = `<type_name>.py`) |
 | --- | --- | --- |
-| Models (`SdkBaseModel` pydantic classes) | 262 | `xarchive0/models/` |
-| Enums (`Enum` over `str` / `int`) — Python member names + wire values | 59 | `xarchive0/models/enums/` |
-| Unions (plain) — `TypeAlias` over the arms | 7 | `xarchive0/models/unions/` |
-| Error aliases (one per Case A operation) | 220 | `xarchive0/errors/` |
+| Models (`SdkBaseModel` pydantic classes) | 272 | `xarchive0/models/` |
+| Enums (`Enum` over `str` / `int`) — Python member names + wire values | 66 | `xarchive0/models/enums/` |
+| Unions (plain) — `TypeAlias` over the arms | 15 | `xarchive0/models/unions/` |
+| Error aliases (one per Case A operation) | 238 | `xarchive0/errors/` |
 
 Conventions: a model is a `SdkBaseModel` (pydantic) class; a field whose wire name differs from its Python name carries it as `Field(alias=…)` (`class_` ↔ `"class"`) — read the alias off the field rather than deriving it. An omittable field is annotated `Optional[T]` and defaults to `UNSET`, and one that may also be explicitly null is `OptionalNullable[T]`; both come from `core` and neither is `typing.Optional` — there is no `None` arm unless the spec declared the property nullable, so passing `None` to the first is a type error rather than a value that serializes.
 
@@ -333,6 +339,10 @@ Import paths by content type (`from <package> import <Name>`):
 ## Servers & auth
 
 **API key (header `X-API-Key`).** Pass `api_key_auth="<api_key>"`, or a function returning it; sent as the `X-API-Key` request header. A function is called on every request (an `async def` on the async client) and must return the credential: one that returns `None` or an empty string raises `AuthSchemeError` before anything is sent, as an empty string passed directly does. Left unset in code, it is read from `XARCHIVE0_API_KEY_AUTH`.
+
+**Bearer token.** Pass `bearer_auth="<token>"`, or a function returning it. A function is called on every request (an `async def` on the async client) and must return the credential: one that returns `None` or an empty string raises `AuthSchemeError` before anything is sent, as an empty string passed directly does. Left unset in code, it is read from `XARCHIVE0_BEARER_AUTH`.
+
+**API key (cookie `ox_access_token`).** Pass `browser_session_cookie_auth="<api_key>"`, or a function returning it; sent as the `ox_access_token` cookie. A function is called on every request (an `async def` on the async client) and must return the credential: one that returns `None` or an empty string raises `AuthSchemeError` before anything is sent, as an empty string passed directly does. Left unset in code, it is read from `XARCHIVE0_BROWSER_SESSION_COOKIE_AUTH`.
 
 Operation blocks name their scheme in an **Auth** bullet; an operation whose spec declares no scheme carries no such bullet.
 

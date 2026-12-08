@@ -4,46 +4,20 @@ from .api_latency import ApiLatency, ApiLatencyDict
 from .api_meta import ApiMeta, ApiMetaDict
 from .api_response_account_summary_array import ApiResponseAccountSummaryArray, ApiResponseAccountSummaryArrayDict
 from .api_response_breadth_snapshot import ApiResponseBreadthSnapshot, ApiResponseBreadthSnapshotDict
-from .api_response_breadth_snapshot0_x_archive_hyperliquid_breadth_api import (
-    ApiResponseBreadthSnapshot0XArchiveHyperliquidBreadthApi,
-    ApiResponseBreadthSnapshot0XArchiveHyperliquidBreadthApiDict,
-)
 from .api_response_breadth_snapshot_array import ApiResponseBreadthSnapshotArray, ApiResponseBreadthSnapshotArrayDict
-from .api_response_breadth_snapshot_array0_x_archive_hyperliquid_breadth_api import (
-    ApiResponseBreadthSnapshotArray0XArchiveHyperliquidBreadthApi,
-    ApiResponseBreadthSnapshotArray0XArchiveHyperliquidBreadthApiDict,
-)
 from .api_response_candle_array import ApiResponseCandleArray, ApiResponseCandleArrayDict
-from .api_response_candle_array0_x_archive_lighter_on_robinhood_chain_candles_api import (
-    ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi,
-    ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApiDict,
-)
+from .api_response_capability_array import ApiResponseCapabilityArray, ApiResponseCapabilityArrayDict
 from .api_response_coin_freshness import ApiResponseCoinFreshness, ApiResponseCoinFreshnessDict
-from .api_response_coin_freshness0_x_archive_lighter_on_robinhood_chain_convenience_api import (
-    ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi,
-    ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApiDict,
-)
 from .api_response_coin_summary import ApiResponseCoinSummary, ApiResponseCoinSummaryDict
-from .api_response_coin_summary0_x_archive_lighter_on_robinhood_chain_convenience_api import (
-    ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi,
-    ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApiDict,
-)
 from .api_response_cvd_bucket_array import ApiResponseCvdBucketArray, ApiResponseCvdBucketArrayDict
 from .api_response_full_depth_l2_order_book import ApiResponseFullDepthL2OrderBook, ApiResponseFullDepthL2OrderBookDict
 from .api_response_full_depth_l2_order_book_array import (
     ApiResponseFullDepthL2OrderBookArray,
     ApiResponseFullDepthL2OrderBookArrayDict,
 )
+from .api_response_funding_payment_array import ApiResponseFundingPaymentArray, ApiResponseFundingPaymentArrayDict
 from .api_response_funding_rate import ApiResponseFundingRate, ApiResponseFundingRateDict
-from .api_response_funding_rate0_x_archive_lighter_on_robinhood_chain_funding_api import (
-    ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi,
-    ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApiDict,
-)
 from .api_response_funding_rate_array import ApiResponseFundingRateArray, ApiResponseFundingRateArrayDict
-from .api_response_funding_rate_array0_x_archive_lighter_on_robinhood_chain_funding_api import (
-    ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi,
-    ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApiDict,
-)
 from .api_response_hip3_instrument import ApiResponseHip3Instrument, ApiResponseHip3InstrumentDict
 from .api_response_hip3_instrument_array import ApiResponseHip3InstrumentArray, ApiResponseHip3InstrumentArrayDict
 from .api_response_hip3_oracle_discovery_bounds import (
@@ -76,36 +50,20 @@ from .api_response_l3_order_book_array import ApiResponseL3OrderBookArray, ApiRe
 from .api_response_l4_order_book import ApiResponseL4OrderBook, ApiResponseL4OrderBookDict
 from .api_response_l4_order_book_array import ApiResponseL4OrderBookArray, ApiResponseL4OrderBookArrayDict
 from .api_response_lighter_instrument import ApiResponseLighterInstrument, ApiResponseLighterInstrumentDict
-from .api_response_lighter_instrument0_x_archive_lighter_on_robinhood_chain_instruments_api import (
-    ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi,
-    ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApiDict,
-)
 from .api_response_lighter_instrument_array import (
     ApiResponseLighterInstrumentArray,
     ApiResponseLighterInstrumentArrayDict,
-)
-from .api_response_lighter_instrument_array0_x_archive_lighter_on_robinhood_chain_instruments_api import (
-    ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi,
-    ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApiDict,
 )
 from .api_response_lighter_l1_accounts import ApiResponseLighterL1Accounts, ApiResponseLighterL1AccountsDict
 from .api_response_lighter_liquidation_array import (
     ApiResponseLighterLiquidationArray,
     ApiResponseLighterLiquidationArrayDict,
 )
-from .api_response_lighter_liquidation_array0_x_archive_lighter_on_robinhood_chain_liquidations_api import (
-    ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi,
-    ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApiDict,
-)
 from .api_response_lighter_liquidation_volume_array import (
     ApiResponseLighterLiquidationVolumeArray,
     ApiResponseLighterLiquidationVolumeArrayDict,
 )
 from .api_response_lighter_trade_array import ApiResponseLighterTradeArray, ApiResponseLighterTradeArrayDict
-from .api_response_lighter_trade_array0_x_archive_lighter_trades_api import (
-    ApiResponseLighterTradeArray0XArchiveLighterTradesApi,
-    ApiResponseLighterTradeArray0XArchiveLighterTradesApiDict,
-)
 from .api_response_liquidation_array import ApiResponseLiquidationArray, ApiResponseLiquidationArrayDict
 from .api_response_liquidation_levels import ApiResponseLiquidationLevels, ApiResponseLiquidationLevelsDict
 from .api_response_liquidation_levels_history import (
@@ -116,38 +74,27 @@ from .api_response_liquidation_volume_array import (
     ApiResponseLiquidationVolumeArray,
     ApiResponseLiquidationVolumeArrayDict,
 )
+from .api_response_ma_breadth_reading import ApiResponseMaBreadthReading, ApiResponseMaBreadthReadingDict
+from .api_response_ma_breadth_reading_array import (
+    ApiResponseMaBreadthReadingArray,
+    ApiResponseMaBreadthReadingArrayDict,
+)
 from .api_response_market_position_array import ApiResponseMarketPositionArray, ApiResponseMarketPositionArrayDict
 from .api_response_market_positions_summary_array import (
     ApiResponseMarketPositionsSummaryArray,
     ApiResponseMarketPositionsSummaryArrayDict,
 )
 from .api_response_open_interest import ApiResponseOpenInterest, ApiResponseOpenInterestDict
-from .api_response_open_interest0_x_archive_lighter_on_robinhood_chain_open_interest_api import (
-    ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi,
-    ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApiDict,
-)
 from .api_response_open_interest_array import ApiResponseOpenInterestArray, ApiResponseOpenInterestArrayDict
-from .api_response_open_interest_array0_x_archive_lighter_on_robinhood_chain_open_interest_api import (
-    ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi,
-    ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApiDict,
-)
 from .api_response_order_book import ApiResponseOrderBook, ApiResponseOrderBookDict
-from .api_response_order_book0_x_archive_lighter_on_robinhood_chain_order_book_api import (
-    ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi,
-    ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApiDict,
-)
 from .api_response_order_book_array import ApiResponseOrderBookArray, ApiResponseOrderBookArrayDict
-from .api_response_order_book_array0_x_archive_lighter_on_robinhood_chain_order_book_api import (
-    ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi,
-    ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApiDict,
-)
 from .api_response_position_array import ApiResponsePositionArray, ApiResponsePositionArrayDict
 from .api_response_position_change_array import ApiResponsePositionChangeArray, ApiResponsePositionChangeArrayDict
-from .api_response_price_snapshot_array import ApiResponsePriceSnapshotArray, ApiResponsePriceSnapshotArrayDict
-from .api_response_price_snapshot_array0_x_archive_lighter_on_robinhood_chain_convenience_api import (
-    ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi,
-    ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApiDict,
+from .api_response_positions_freshness_array import (
+    ApiResponsePositionsFreshnessArray,
+    ApiResponsePositionsFreshnessArrayDict,
 )
+from .api_response_price_snapshot_array import ApiResponsePriceSnapshotArray, ApiResponsePriceSnapshotArrayDict
 from .api_response_spot_freshness import ApiResponseSpotFreshness, ApiResponseSpotFreshnessDict
 from .api_response_spot_pair import ApiResponseSpotPair, ApiResponseSpotPairDict
 from .api_response_spot_pair_array import ApiResponseSpotPairArray, ApiResponseSpotPairArrayDict
@@ -155,8 +102,10 @@ from .api_response_spot_twap_array import ApiResponseSpotTwapArray, ApiResponseS
 from .api_response_trade_array import ApiResponseTradeArray, ApiResponseTradeArrayDict
 from .api_response_trigger_levels import ApiResponseTriggerLevels, ApiResponseTriggerLevelsDict
 from .api_response_trigger_levels_history import ApiResponseTriggerLevelsHistory, ApiResponseTriggerLevelsHistoryDict
+from .api_response_twap_array import ApiResponseTwapArray, ApiResponseTwapArrayDict
 from .api_response_wallet_classify_data import ApiResponseWalletClassifyData, ApiResponseWalletClassifyDataDict
 from .api_response_wallet_positions import ApiResponseWalletPositions, ApiResponseWalletPositionsDict
+from .api_response_wallet_profile import ApiResponseWalletProfile, ApiResponseWalletProfileDict
 from .api_response_webhook_ack import ApiResponseWebhookAck, ApiResponseWebhookAckDict
 from .api_response_webhook_delivery_array import ApiResponseWebhookDeliveryArray, ApiResponseWebhookDeliveryArrayDict
 from .api_response_webhook_delivery_queued import ApiResponseWebhookDeliveryQueued, ApiResponseWebhookDeliveryQueuedDict
@@ -194,21 +143,10 @@ from .api_response_webhook_watched_address_array import (
 )
 from .available_on import AvailableOn, AvailableOnDict
 from .breadth_counts import BreadthCounts, BreadthCountsDict
-from .breadth_counts0_x_archive_hyperliquid_breadth_api import (
-    BreadthCounts0XArchiveHyperliquidBreadthApi,
-    BreadthCounts0XArchiveHyperliquidBreadthApiDict,
-)
 from .breadth_namespace_counts import BreadthNamespaceCounts, BreadthNamespaceCountsDict
-from .breadth_namespace_counts0_x_archive_hyperliquid_breadth_api import (
-    BreadthNamespaceCounts0XArchiveHyperliquidBreadthApi,
-    BreadthNamespaceCounts0XArchiveHyperliquidBreadthApiDict,
-)
 from .breadth_snapshot import BreadthSnapshot, BreadthSnapshotDict
-from .breadth_snapshot0_x_archive_hyperliquid_breadth_api import (
-    BreadthSnapshot0XArchiveHyperliquidBreadthApi,
-    BreadthSnapshot0XArchiveHyperliquidBreadthApiDict,
-)
 from .candle import Candle, CandleDict
+from .capability import Capability, CapabilityDict
 from .classified_wallet import ClassifiedWallet, ClassifiedWalletDict
 from .coin_freshness import CoinFreshness, CoinFreshnessDict
 from .coin_summary import CoinSummary, CoinSummaryDict
@@ -223,14 +161,24 @@ from .data_type_coverage import DataTypeCoverage, DataTypeCoverageDict
 from .data_type_freshness import DataTypeFreshness, DataTypeFreshnessDict
 from .data_type_status import DataTypeStatus, DataTypeStatusDict
 from .datum import Datum, DatumDict
-from .error import Error, ErrorDict
-from .error_error import ErrorError, ErrorErrorDict
+from .default_shape import DefaultShape, DefaultShapeDict
+from .default_shape_get_data_quality_coverage import (
+    DefaultShapeGetDataQualityCoverage,
+    DefaultShapeGetDataQualityCoverageDict,
+)
+from .default_shape_get_exchange_coverage import DefaultShapeGetExchangeCoverage, DefaultShapeGetExchangeCoverageDict
+from .default_shape_get_incident import DefaultShapeGetIncident, DefaultShapeGetIncidentDict
+from .default_shape_get_latency_metrics import DefaultShapeGetLatencyMetrics, DefaultShapeGetLatencyMetricsDict
+from .default_shape_get_sla_metrics import DefaultShapeGetSlaMetrics, DefaultShapeGetSlaMetricsDict
+from .default_shape_get_symbol_coverage import DefaultShapeGetSymbolCoverage, DefaultShapeGetSymbolCoverageDict
+from .default_shape_list_incidents import DefaultShapeListIncidents, DefaultShapeListIncidentsDict
 from .error_response import ErrorResponse, ErrorResponseDict
 from .error_response_error import ErrorResponseError, ErrorResponseErrorDict
 from .exchange_coverage_response import ExchangeCoverageResponse, ExchangeCoverageResponseDict
 from .exchange_latency import ExchangeLatency, ExchangeLatencyDict
 from .exchange_status import ExchangeStatus, ExchangeStatusDict
 from .full_depth_l2_order_book import FullDepthL2OrderBook, FullDepthL2OrderBookDict
+from .funding_payment import FundingPayment, FundingPaymentDict
 from .funding_rate import FundingRate, FundingRateDict
 from .health_response import HealthResponse, HealthResponseDict
 from .hip3_instrument import Hip3Instrument, Hip3InstrumentDict
@@ -255,47 +203,39 @@ from .lighter_instrument import LighterInstrument, LighterInstrumentDict
 from .lighter_l1_account import LighterL1Account, LighterL1AccountDict
 from .lighter_l1_accounts import LighterL1Accounts, LighterL1AccountsDict
 from .lighter_liquidation import LighterLiquidation, LighterLiquidationDict
-from .lighter_liquidation0_x_archive_lighter_on_robinhood_chain_liquidations_api import (
-    LighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApi,
-    LighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApiDict,
-)
 from .lighter_liquidation_volume import LighterLiquidationVolume, LighterLiquidationVolumeDict
 from .lighter_trade import LighterTrade, LighterTradeDict
-from .lighter_trade0_x_archive_lighter_trades_api import (
-    LighterTrade0XArchiveLighterTradesApi,
-    LighterTrade0XArchiveLighterTradesApiDict,
-)
 from .liquidation import Liquidation, LiquidationDict
 from .liquidation_level_bucket import LiquidationLevelBucket, LiquidationLevelBucketDict
 from .liquidation_levels_data import LiquidationLevelsData, LiquidationLevelsDataDict
 from .liquidation_levels_history_item import LiquidationLevelsHistoryItem, LiquidationLevelsHistoryItemDict
 from .liquidation_volume import LiquidationVolume, LiquidationVolumeDict
+from .ma_breadth_counts import MaBreadthCounts, MaBreadthCountsDict
+from .ma_breadth_distance import MaBreadthDistance, MaBreadthDistanceDict
+from .ma_breadth_reading import MaBreadthReading, MaBreadthReadingDict
 from .market_position import MarketPosition, MarketPositionDict
 from .market_positions_summary import MarketPositionsSummary, MarketPositionsSummaryDict
 from .meta import Meta, MetaDict
-from .meta0_x_archive_hip3_builder_perps_l4_order_book_api import (
-    Meta0XArchiveHip3BuilderPerpsL4OrderBookApi,
-    Meta0XArchiveHip3BuilderPerpsL4OrderBookApiDict,
+from .meta0_xarchive_hip3_builder_perps_l4_order_book_api import (
+    Meta0XarchiveHip3BuilderPerpsL4OrderBookApi,
+    Meta0XarchiveHip3BuilderPerpsL4OrderBookApiDict,
 )
-from .meta0_x_archive_lighter_trades_api import Meta0XArchiveLighterTradesApi, Meta0XArchiveLighterTradesApiDict
-from .meta_api_response_lighter_liquidation_array import (
-    MetaApiResponseLighterLiquidationArray,
-    MetaApiResponseLighterLiquidationArrayDict,
-)
-from .meta_api_response_liquidation_array import MetaApiResponseLiquidationArray, MetaApiResponseLiquidationArrayDict
 from .open_interest import OpenInterest, OpenInterestDict
 from .order_book import OrderBook, OrderBookDict
+from .outlier_envelope_keys import OutlierEnvelopeKeys, OutlierEnvelopeKeysDict
 from .pagination import Pagination, PaginationDict
 from .payment import Payment, PaymentDict
 from .position import Position, PositionDict
 from .position_change import PositionChange, PositionChangeDict
 from .position_cumulative_funding import PositionCumulativeFunding, PositionCumulativeFundingDict
 from .position_leverage import PositionLeverage, PositionLeverageDict
+from .positions_freshness import PositionsFreshness, PositionsFreshnessDict
 from .positions_meta import PositionsMeta, PositionsMetaDict
 from .price_level import PriceLevel, PriceLevelDict
 from .price_snapshot import PriceSnapshot, PriceSnapshotDict
 from .replay_window import ReplayWindow, ReplayWindowDict
 from .response_meta import ResponseMeta, ResponseMetaDict
+from .response_meta0_xarchive_system_api import ResponseMeta0XarchiveSystemApi, ResponseMeta0XarchiveSystemApiDict
 from .sla_actual import SlaActual, SlaActualDict
 from .sla_response import SlaResponse, SlaResponseDict
 from .sla_targets import SlaTargets, SlaTargetsDict
@@ -308,30 +248,45 @@ from .suggestion import Suggestion, SuggestionDict
 from .symbol_coverage_response import SymbolCoverageResponse, SymbolCoverageResponseDict
 from .symbol_data_type_coverage import SymbolDataTypeCoverage, SymbolDataTypeCoverageDict
 from .symbol_entry import SymbolEntry, SymbolEntryDict
+from .symbols_envelope import SymbolsEnvelope, SymbolsEnvelopeDict
 from .symbols_response import SymbolsResponse, SymbolsResponseDict
 from .trade import Trade, TradeDict
-from .trade0_x_archive_hyperliquid_spot_api import (
-    Trade0XArchiveHyperliquidSpotApi,
-    Trade0XArchiveHyperliquidSpotApiDict,
-)
+from .trade0_xarchive_hyperliquid_spot_api import Trade0XarchiveHyperliquidSpotApi, Trade0XarchiveHyperliquidSpotApiDict
 from .trigger_level import TriggerLevel, TriggerLevelDict
 from .trigger_levels_data import TriggerLevelsData, TriggerLevelsDataDict
 from .trigger_levels_history_item import TriggerLevelsHistoryItem, TriggerLevelsHistoryItemDict
+from .twap_record import TwapRecord, TwapRecordDict
 from .unions import (
-    End,
-    EndDict,
-    Start,
-    StartDict,
     TimeInput,
     TimeInputDict,
     Timestamp,
+    Timestamp0XarchiveHip3BuilderPerpsL4OrderBookApi,
+    Timestamp0XarchiveHip3BuilderPerpsL4OrderBookApiDict,
     TimestampDict,
     TimestampLighterLiquidation,
     TimestampLighterLiquidationDict,
-    TimestampModel,
-    TimestampModelDict,
-    Venue0XArchiveWebhooksPreviewsApi,
-    Venue0XArchiveWebhooksPreviewsApiDict,
+    V1DataQualityCoverageResponse,
+    V1DataQualityCoverageResponseDict,
+    V1DataQualityCoverageResponseGetExchangeCoverage,
+    V1DataQualityCoverageResponseGetExchangeCoverageDict,
+    V1DataQualityCoverageResponseGetSymbolCoverage,
+    V1DataQualityCoverageResponseGetSymbolCoverageDict,
+    V1DataQualityIncidentsResponse,
+    V1DataQualityIncidentsResponseDict,
+    V1DataQualityIncidentsResponseGetIncident,
+    V1DataQualityIncidentsResponseGetIncidentDict,
+    V1DataQualityLatencyResponse,
+    V1DataQualityLatencyResponseDict,
+    V1DataQualitySlaResponse,
+    V1DataQualitySlaResponseDict,
+    V1DataQualityStatusResponse,
+    V1DataQualityStatusResponseDict,
+    V1StatusCoverageResponse,
+    V1StatusCoverageResponseDict,
+    V1SymbolsResponse,
+    V1SymbolsResponseDict,
+    Venue0XarchiveWebhooksPreviewsApi,
+    Venue0XarchiveWebhooksPreviewsApiDict,
 )
 from .v1_hyperliquid_hip3_orderbook_l4_diffs_response import (
     V1HyperliquidHip3OrderbookL4DiffsResponse,
@@ -383,20 +338,43 @@ from .v1_hyperliquid_spot_orders_history_response import (
     V1HyperliquidSpotOrdersHistoryResponse,
     V1HyperliquidSpotOrdersHistoryResponseDict,
 )
+from .v1_status_incidents_response import V1StatusIncidentsResponse, V1StatusIncidentsResponseDict
+from .v1_status_incidents_response_get_public_incident import (
+    V1StatusIncidentsResponseGetPublicIncident,
+    V1StatusIncidentsResponseGetPublicIncidentDict,
+)
 from .v1_web3_subscribe402_error import V1Web3Subscribe402Error, V1Web3Subscribe402ErrorDict
 from .v1_web3_subscribe402_error_web3_subscribe import (
     V1Web3Subscribe402ErrorWeb3Subscribe,
     V1Web3Subscribe402ErrorWeb3SubscribeDict,
 )
+from .version20261001 import Version20261001, Version20261001Dict
+from .version20261001_get_data_quality_coverage import (
+    Version20261001GetDataQualityCoverage,
+    Version20261001GetDataQualityCoverageDict,
+)
+from .version20261001_get_exchange_coverage import (
+    Version20261001GetExchangeCoverage,
+    Version20261001GetExchangeCoverageDict,
+)
+from .version20261001_get_incident import Version20261001GetIncident, Version20261001GetIncidentDict
+from .version20261001_get_latency_metrics import Version20261001GetLatencyMetrics, Version20261001GetLatencyMetricsDict
+from .version20261001_get_sla_metrics import Version20261001GetSlaMetrics, Version20261001GetSlaMetricsDict
+from .version20261001_get_symbol_coverage import Version20261001GetSymbolCoverage, Version20261001GetSymbolCoverageDict
+from .version20261001_list_incidents import Version20261001ListIncidents, Version20261001ListIncidentsDict
+from .version202610010_xarchive_system_api import (
+    Version202610010XarchiveSystemApi,
+    Version202610010XarchiveSystemApiDict,
+)
 from .wallet_classify_data import WalletClassifyData, WalletClassifyDataDict
 from .wallet_classify_metrics import WalletClassifyMetrics, WalletClassifyMetricsDict
 from .wallet_positions import WalletPositions, WalletPositionsDict
+from .wallet_profile import WalletProfile, WalletProfileDict
+from .wallet_profile_metrics import WalletProfileMetrics, WalletProfileMetricsDict
 from .web3_api_key import Web3ApiKey, Web3ApiKeyDict
 from .web3_auth_response import Web3AuthResponse, Web3AuthResponseDict
 from .web3_challenge_request import Web3ChallengeRequest, Web3ChallengeRequestDict
 from .web3_challenge_response import Web3ChallengeResponse, Web3ChallengeResponseDict
-from .web3_error_response import Web3ErrorResponse, Web3ErrorResponseDict
-from .web3_error_response_error import Web3ErrorResponseError, Web3ErrorResponseErrorDict
 from .web3_keys_request import Web3KeysRequest, Web3KeysRequestDict
 from .web3_keys_response import Web3KeysResponse, Web3KeysResponseDict
 from .web3_revoke_request import Web3RevokeRequest, Web3RevokeRequestDict
@@ -455,24 +433,16 @@ __all__ = [
     "ApiResponseAccountSummaryArray",
     "ApiResponseAccountSummaryArrayDict",
     "ApiResponseBreadthSnapshot",
-    "ApiResponseBreadthSnapshot0XArchiveHyperliquidBreadthApi",
-    "ApiResponseBreadthSnapshot0XArchiveHyperliquidBreadthApiDict",
     "ApiResponseBreadthSnapshotArray",
-    "ApiResponseBreadthSnapshotArray0XArchiveHyperliquidBreadthApi",
-    "ApiResponseBreadthSnapshotArray0XArchiveHyperliquidBreadthApiDict",
     "ApiResponseBreadthSnapshotArrayDict",
     "ApiResponseBreadthSnapshotDict",
     "ApiResponseCandleArray",
-    "ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi",
-    "ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApiDict",
     "ApiResponseCandleArrayDict",
+    "ApiResponseCapabilityArray",
+    "ApiResponseCapabilityArrayDict",
     "ApiResponseCoinFreshness",
-    "ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi",
-    "ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApiDict",
     "ApiResponseCoinFreshnessDict",
     "ApiResponseCoinSummary",
-    "ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi",
-    "ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApiDict",
     "ApiResponseCoinSummaryDict",
     "ApiResponseCvdBucketArray",
     "ApiResponseCvdBucketArrayDict",
@@ -480,12 +450,10 @@ __all__ = [
     "ApiResponseFullDepthL2OrderBookArray",
     "ApiResponseFullDepthL2OrderBookArrayDict",
     "ApiResponseFullDepthL2OrderBookDict",
+    "ApiResponseFundingPaymentArray",
+    "ApiResponseFundingPaymentArrayDict",
     "ApiResponseFundingRate",
-    "ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi",
-    "ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApiDict",
     "ApiResponseFundingRateArray",
-    "ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi",
-    "ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApiDict",
     "ApiResponseFundingRateArrayDict",
     "ApiResponseFundingRateDict",
     "ApiResponseHip3Instrument",
@@ -527,24 +495,16 @@ __all__ = [
     "ApiResponseL4OrderBookArrayDict",
     "ApiResponseL4OrderBookDict",
     "ApiResponseLighterInstrument",
-    "ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi",
-    "ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApiDict",
     "ApiResponseLighterInstrumentArray",
-    "ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi",
-    "ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApiDict",
     "ApiResponseLighterInstrumentArrayDict",
     "ApiResponseLighterInstrumentDict",
     "ApiResponseLighterL1Accounts",
     "ApiResponseLighterL1AccountsDict",
     "ApiResponseLighterLiquidationArray",
-    "ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi",
-    "ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApiDict",
     "ApiResponseLighterLiquidationArrayDict",
     "ApiResponseLighterLiquidationVolumeArray",
     "ApiResponseLighterLiquidationVolumeArrayDict",
     "ApiResponseLighterTradeArray",
-    "ApiResponseLighterTradeArray0XArchiveLighterTradesApi",
-    "ApiResponseLighterTradeArray0XArchiveLighterTradesApiDict",
     "ApiResponseLighterTradeArrayDict",
     "ApiResponseLiquidationArray",
     "ApiResponseLiquidationArrayDict",
@@ -554,33 +514,29 @@ __all__ = [
     "ApiResponseLiquidationLevelsHistoryDict",
     "ApiResponseLiquidationVolumeArray",
     "ApiResponseLiquidationVolumeArrayDict",
+    "ApiResponseMaBreadthReading",
+    "ApiResponseMaBreadthReadingArray",
+    "ApiResponseMaBreadthReadingArrayDict",
+    "ApiResponseMaBreadthReadingDict",
     "ApiResponseMarketPositionArray",
     "ApiResponseMarketPositionArrayDict",
     "ApiResponseMarketPositionsSummaryArray",
     "ApiResponseMarketPositionsSummaryArrayDict",
     "ApiResponseOpenInterest",
-    "ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi",
-    "ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApiDict",
     "ApiResponseOpenInterestArray",
-    "ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi",
-    "ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApiDict",
     "ApiResponseOpenInterestArrayDict",
     "ApiResponseOpenInterestDict",
     "ApiResponseOrderBook",
-    "ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi",
-    "ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApiDict",
     "ApiResponseOrderBookArray",
-    "ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi",
-    "ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApiDict",
     "ApiResponseOrderBookArrayDict",
     "ApiResponseOrderBookDict",
     "ApiResponsePositionArray",
     "ApiResponsePositionArrayDict",
     "ApiResponsePositionChangeArray",
     "ApiResponsePositionChangeArrayDict",
+    "ApiResponsePositionsFreshnessArray",
+    "ApiResponsePositionsFreshnessArrayDict",
     "ApiResponsePriceSnapshotArray",
-    "ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi",
-    "ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApiDict",
     "ApiResponsePriceSnapshotArrayDict",
     "ApiResponseSpotFreshness",
     "ApiResponseSpotFreshnessDict",
@@ -596,10 +552,14 @@ __all__ = [
     "ApiResponseTriggerLevelsDict",
     "ApiResponseTriggerLevelsHistory",
     "ApiResponseTriggerLevelsHistoryDict",
+    "ApiResponseTwapArray",
+    "ApiResponseTwapArrayDict",
     "ApiResponseWalletClassifyData",
     "ApiResponseWalletClassifyDataDict",
     "ApiResponseWalletPositions",
     "ApiResponseWalletPositionsDict",
+    "ApiResponseWalletProfile",
+    "ApiResponseWalletProfileDict",
     "ApiResponseWebhookAck",
     "ApiResponseWebhookAckDict",
     "ApiResponseWebhookDeliveryArray",
@@ -637,19 +597,15 @@ __all__ = [
     "AvailableOn",
     "AvailableOnDict",
     "BreadthCounts",
-    "BreadthCounts0XArchiveHyperliquidBreadthApi",
-    "BreadthCounts0XArchiveHyperliquidBreadthApiDict",
     "BreadthCountsDict",
     "BreadthNamespaceCounts",
-    "BreadthNamespaceCounts0XArchiveHyperliquidBreadthApi",
-    "BreadthNamespaceCounts0XArchiveHyperliquidBreadthApiDict",
     "BreadthNamespaceCountsDict",
     "BreadthSnapshot",
-    "BreadthSnapshot0XArchiveHyperliquidBreadthApi",
-    "BreadthSnapshot0XArchiveHyperliquidBreadthApiDict",
     "BreadthSnapshotDict",
     "Candle",
     "CandleDict",
+    "Capability",
+    "CapabilityDict",
     "ClassifiedWallet",
     "ClassifiedWalletDict",
     "CoinFreshness",
@@ -678,12 +634,22 @@ __all__ = [
     "DataTypeStatusDict",
     "Datum",
     "DatumDict",
-    "End",
-    "EndDict",
-    "Error",
-    "ErrorDict",
-    "ErrorError",
-    "ErrorErrorDict",
+    "DefaultShape",
+    "DefaultShapeDict",
+    "DefaultShapeGetDataQualityCoverage",
+    "DefaultShapeGetDataQualityCoverageDict",
+    "DefaultShapeGetExchangeCoverage",
+    "DefaultShapeGetExchangeCoverageDict",
+    "DefaultShapeGetIncident",
+    "DefaultShapeGetIncidentDict",
+    "DefaultShapeGetLatencyMetrics",
+    "DefaultShapeGetLatencyMetricsDict",
+    "DefaultShapeGetSlaMetrics",
+    "DefaultShapeGetSlaMetricsDict",
+    "DefaultShapeGetSymbolCoverage",
+    "DefaultShapeGetSymbolCoverageDict",
+    "DefaultShapeListIncidents",
+    "DefaultShapeListIncidentsDict",
     "ErrorResponse",
     "ErrorResponseDict",
     "ErrorResponseError",
@@ -696,6 +662,8 @@ __all__ = [
     "ExchangeStatusDict",
     "FullDepthL2OrderBook",
     "FullDepthL2OrderBookDict",
+    "FundingPayment",
+    "FundingPaymentDict",
     "FundingRate",
     "FundingRateDict",
     "HealthResponse",
@@ -743,14 +711,10 @@ __all__ = [
     "LighterL1Accounts",
     "LighterL1AccountsDict",
     "LighterLiquidation",
-    "LighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApi",
-    "LighterLiquidation0XArchiveLighterOnRobinhoodChainLiquidationsApiDict",
     "LighterLiquidationDict",
     "LighterLiquidationVolume",
     "LighterLiquidationVolumeDict",
     "LighterTrade",
-    "LighterTrade0XArchiveLighterTradesApi",
-    "LighterTrade0XArchiveLighterTradesApiDict",
     "LighterTradeDict",
     "Liquidation",
     "LiquidationDict",
@@ -762,24 +726,26 @@ __all__ = [
     "LiquidationLevelsHistoryItemDict",
     "LiquidationVolume",
     "LiquidationVolumeDict",
+    "MaBreadthCounts",
+    "MaBreadthCountsDict",
+    "MaBreadthDistance",
+    "MaBreadthDistanceDict",
+    "MaBreadthReading",
+    "MaBreadthReadingDict",
     "MarketPosition",
     "MarketPositionDict",
     "MarketPositionsSummary",
     "MarketPositionsSummaryDict",
     "Meta",
-    "Meta0XArchiveHip3BuilderPerpsL4OrderBookApi",
-    "Meta0XArchiveHip3BuilderPerpsL4OrderBookApiDict",
-    "Meta0XArchiveLighterTradesApi",
-    "Meta0XArchiveLighterTradesApiDict",
-    "MetaApiResponseLighterLiquidationArray",
-    "MetaApiResponseLighterLiquidationArrayDict",
-    "MetaApiResponseLiquidationArray",
-    "MetaApiResponseLiquidationArrayDict",
+    "Meta0XarchiveHip3BuilderPerpsL4OrderBookApi",
+    "Meta0XarchiveHip3BuilderPerpsL4OrderBookApiDict",
     "MetaDict",
     "OpenInterest",
     "OpenInterestDict",
     "OrderBook",
     "OrderBookDict",
+    "OutlierEnvelopeKeys",
+    "OutlierEnvelopeKeysDict",
     "Pagination",
     "PaginationDict",
     "Payment",
@@ -792,6 +758,8 @@ __all__ = [
     "PositionDict",
     "PositionLeverage",
     "PositionLeverageDict",
+    "PositionsFreshness",
+    "PositionsFreshnessDict",
     "PositionsMeta",
     "PositionsMetaDict",
     "PriceLevel",
@@ -801,6 +769,8 @@ __all__ = [
     "ReplayWindow",
     "ReplayWindowDict",
     "ResponseMeta",
+    "ResponseMeta0XarchiveSystemApi",
+    "ResponseMeta0XarchiveSystemApiDict",
     "ResponseMetaDict",
     "SlaActual",
     "SlaActualDict",
@@ -814,8 +784,6 @@ __all__ = [
     "SpotFreshnessDict",
     "SpotPair",
     "SpotPairDict",
-    "Start",
-    "StartDict",
     "StatsResponse",
     "StatsResponseDict",
     "StatusResponse",
@@ -828,19 +796,21 @@ __all__ = [
     "SymbolDataTypeCoverageDict",
     "SymbolEntry",
     "SymbolEntryDict",
+    "SymbolsEnvelope",
+    "SymbolsEnvelopeDict",
     "SymbolsResponse",
     "SymbolsResponseDict",
     "TimeInput",
     "TimeInputDict",
     "Timestamp",
+    "Timestamp0XarchiveHip3BuilderPerpsL4OrderBookApi",
+    "Timestamp0XarchiveHip3BuilderPerpsL4OrderBookApiDict",
     "TimestampDict",
     "TimestampLighterLiquidation",
     "TimestampLighterLiquidationDict",
-    "TimestampModel",
-    "TimestampModelDict",
     "Trade",
-    "Trade0XArchiveHyperliquidSpotApi",
-    "Trade0XArchiveHyperliquidSpotApiDict",
+    "Trade0XarchiveHyperliquidSpotApi",
+    "Trade0XarchiveHyperliquidSpotApiDict",
     "TradeDict",
     "TriggerLevel",
     "TriggerLevelDict",
@@ -848,6 +818,24 @@ __all__ = [
     "TriggerLevelsDataDict",
     "TriggerLevelsHistoryItem",
     "TriggerLevelsHistoryItemDict",
+    "TwapRecord",
+    "TwapRecordDict",
+    "V1DataQualityCoverageResponse",
+    "V1DataQualityCoverageResponseDict",
+    "V1DataQualityCoverageResponseGetExchangeCoverage",
+    "V1DataQualityCoverageResponseGetExchangeCoverageDict",
+    "V1DataQualityCoverageResponseGetSymbolCoverage",
+    "V1DataQualityCoverageResponseGetSymbolCoverageDict",
+    "V1DataQualityIncidentsResponse",
+    "V1DataQualityIncidentsResponseDict",
+    "V1DataQualityIncidentsResponseGetIncident",
+    "V1DataQualityIncidentsResponseGetIncidentDict",
+    "V1DataQualityLatencyResponse",
+    "V1DataQualityLatencyResponseDict",
+    "V1DataQualitySlaResponse",
+    "V1DataQualitySlaResponseDict",
+    "V1DataQualityStatusResponse",
+    "V1DataQualityStatusResponseDict",
     "V1HyperliquidHip3OrderbookL4DiffsResponse",
     "V1HyperliquidHip3OrderbookL4DiffsResponseDict",
     "V1HyperliquidHip3OrdersFlowResponse",
@@ -876,18 +864,48 @@ __all__ = [
     "V1HyperliquidSpotOrderbookL4DiffsResponseDict",
     "V1HyperliquidSpotOrdersHistoryResponse",
     "V1HyperliquidSpotOrdersHistoryResponseDict",
+    "V1StatusCoverageResponse",
+    "V1StatusCoverageResponseDict",
+    "V1StatusIncidentsResponse",
+    "V1StatusIncidentsResponseDict",
+    "V1StatusIncidentsResponseGetPublicIncident",
+    "V1StatusIncidentsResponseGetPublicIncidentDict",
+    "V1SymbolsResponse",
+    "V1SymbolsResponseDict",
     "V1Web3Subscribe402Error",
     "V1Web3Subscribe402ErrorDict",
     "V1Web3Subscribe402ErrorWeb3Subscribe",
     "V1Web3Subscribe402ErrorWeb3SubscribeDict",
-    "Venue0XArchiveWebhooksPreviewsApi",
-    "Venue0XArchiveWebhooksPreviewsApiDict",
+    "Venue0XarchiveWebhooksPreviewsApi",
+    "Venue0XarchiveWebhooksPreviewsApiDict",
+    "Version20261001",
+    "Version202610010XarchiveSystemApi",
+    "Version202610010XarchiveSystemApiDict",
+    "Version20261001Dict",
+    "Version20261001GetDataQualityCoverage",
+    "Version20261001GetDataQualityCoverageDict",
+    "Version20261001GetExchangeCoverage",
+    "Version20261001GetExchangeCoverageDict",
+    "Version20261001GetIncident",
+    "Version20261001GetIncidentDict",
+    "Version20261001GetLatencyMetrics",
+    "Version20261001GetLatencyMetricsDict",
+    "Version20261001GetSlaMetrics",
+    "Version20261001GetSlaMetricsDict",
+    "Version20261001GetSymbolCoverage",
+    "Version20261001GetSymbolCoverageDict",
+    "Version20261001ListIncidents",
+    "Version20261001ListIncidentsDict",
     "WalletClassifyData",
     "WalletClassifyDataDict",
     "WalletClassifyMetrics",
     "WalletClassifyMetricsDict",
     "WalletPositions",
     "WalletPositionsDict",
+    "WalletProfile",
+    "WalletProfileDict",
+    "WalletProfileMetrics",
+    "WalletProfileMetricsDict",
     "Web3ApiKey",
     "Web3ApiKeyDict",
     "Web3AuthResponse",
@@ -896,10 +914,6 @@ __all__ = [
     "Web3ChallengeRequestDict",
     "Web3ChallengeResponse",
     "Web3ChallengeResponseDict",
-    "Web3ErrorResponse",
-    "Web3ErrorResponseDict",
-    "Web3ErrorResponseError",
-    "Web3ErrorResponseErrorDict",
     "Web3KeysRequest",
     "Web3KeysRequestDict",
     "Web3KeysResponse",

@@ -5,6 +5,8 @@ from ...core import open_enum_validator
 
 
 class Status(str, Enum):
+    """Overall system status"""
+
     OPERATIONAL = "operational"
     DEGRADED = "degraded"
     OUTAGE = "outage"

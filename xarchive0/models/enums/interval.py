@@ -5,6 +5,7 @@ from ...core import open_enum_validator
 
 
 class Interval(str, Enum):
+    _1M = "1m"
     _5M = "5m"
     _15M = "15m"
     _30M = "30m"

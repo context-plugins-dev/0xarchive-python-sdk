@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, SdkBaseModel
-from .enums.format_webhook_endpoint_create_request import FormatWebhookEndpointCreateRequestOrStr
+from .enums.format0_xarchive_webhooks_endpoints_api import Format0XarchiveWebhooksEndpointsApiOrStr
 
 
 class WebhookEndpointCreateRequest(SdkBaseModel):
@@ -16,7 +16,7 @@ class WebhookEndpointCreateRequest(SdkBaseModel):
     description: str = ""
     """Your own label for the endpoint."""
 
-    format: Optional[FormatWebhookEndpointCreateRequestOrStr] = UNSET
+    format: Optional[Format0XarchiveWebhooksEndpointsApiOrStr] = UNSET
     """Delivery format. Omit it to detect from the URL: a Discord webhook URL becomes ``discord``, a Slack
     incoming-webhook URL becomes ``slack``, anything else ``json``. Case-insensitive. Telegram endpoints are created by
     connecting a chat, not here."""
@@ -25,4 +25,4 @@ class WebhookEndpointCreateRequest(SdkBaseModel):
 class WebhookEndpointCreateRequestDict(TypedDict):
     url: str
     description: NotRequired[str]
-    format: NotRequired[FormatWebhookEndpointCreateRequestOrStr]
+    format: NotRequired[Format0XarchiveWebhooksEndpointsApiOrStr]

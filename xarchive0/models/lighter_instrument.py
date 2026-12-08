@@ -4,7 +4,7 @@ from typing_extensions import TypedDict
 
 from ..core import SdkBaseModel
 from .enums.market_type import MarketTypeOrStr
-from .enums.status0_x_archive_lighter_instruments_api import Status0XArchiveLighterInstrumentsApiOrStr
+from .enums.status0_xarchive_lighter_instruments_api import Status0XarchiveLighterInstrumentsApiOrStr
 
 
 class LighterInstrument(SdkBaseModel):
@@ -19,7 +19,7 @@ class LighterInstrument(SdkBaseModel):
     market_type: MarketTypeOrStr
     """Type of market"""
 
-    status: Status0XArchiveLighterInstrumentsApiOrStr
+    status: Status0XarchiveLighterInstrumentsApiOrStr
     """Market status"""
 
     taker_fee: float
@@ -54,7 +54,7 @@ class LighterInstrumentDict(TypedDict):
     symbol: str
     market_id: int
     market_type: MarketTypeOrStr
-    status: Status0XArchiveLighterInstrumentsApiOrStr
+    status: Status0XarchiveLighterInstrumentsApiOrStr
     taker_fee: float
     maker_fee: float
     liquidation_fee: float

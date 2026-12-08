@@ -4,17 +4,17 @@ from dataclasses import dataclass
 from typing import Final, TypeAlias
 
 from ..core import ErrorMapper, RawError, decode_json
-from ..models.error import Error
+from ..models.error_response import ErrorResponse
 
-GetHyperliquidSpotTwapErrorBody: TypeAlias = Error | RawError
+GetHyperliquidSpotTwapErrorBody: TypeAlias = ErrorResponse | RawError
 
 
 @dataclass(frozen=True, slots=True)
 class _GetHyperliquidSpotTwapError:
     def map(self, status_code: int, content: bytes) -> GetHyperliquidSpotTwapErrorBody:
         match status_code:
-            case 400 | 401 | 404 | 429:
-                return decode_json[Error](content)
+            case 400 | 401 | 403 | 404 | 429:
+                return decode_json[ErrorResponse](content)
             case _:
                 return RawError(status_code, content)
 

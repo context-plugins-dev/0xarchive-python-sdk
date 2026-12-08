@@ -20,6 +20,7 @@ from ..errors.list_lighter_instruments_error import (
 )
 from ..models.api_response_lighter_instrument import ApiResponseLighterInstrument
 from ..models.api_response_lighter_instrument_array import ApiResponseLighterInstrumentArray
+from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..server.server import Server
 
 
@@ -28,13 +29,34 @@ class LighterInstruments:
         self._with_raw_response = LighterInstrumentsWithRawResponse(client, server, auth)
 
     def get_lighter_instrument(
-        self, symbol: str, *, request_options: RequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResponseLighterInstrument:
         """Get details for a specific Lighter trading instrument. Returns a ``LighterInstrument`` object which includes
         fees, market ID, and minimum order amounts.
 
         Args:
             symbol: Trading pair symbol (e.g., ETH, BTC)
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -42,17 +64,45 @@ class LighterInstruments:
             Lighter instrument details
 
         Raises:
-            ApiError: Invalid request Authentication required Resource not found Rate limit exceeded ``error`` is
-                ``Error | RawError``."""
-        return unwrap(self._with_raw_response.get_lighter_instrument(symbol, request_options=request_options))
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. Not found. ``not_found``:
+                the resource id is unknown. ``unsupported_for_venue``: the venue does not offer this datatype
+                (``available_on`` names where it is served). ``route_not_found``: no route matches the path. Rate limit,
+                concurrency limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse |
+                RawError``."""
+        return unwrap(
+            self._with_raw_response.get_lighter_instrument(
+                symbol, x_archive_version0=x_archive_version0, request_options=request_options
+            ),
+        )
 
     def list_lighter_instruments(
-        self, *, request_options: RequestOptionsOrDict | None = None
+        self,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResponseLighterInstrumentArray:
         """Get all available Lighter trading instruments with their specifications. Returns ``LighterInstrument``
         objects which include fees, market IDs, and minimum order amounts.
 
         Args:
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -60,8 +110,13 @@ class LighterInstruments:
             List of Lighter instruments
 
         Raises:
-            ApiError: Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
-        return unwrap(self._with_raw_response.list_lighter_instruments(request_options=request_options))
+            ApiError: Authentication required: the API key is missing or invalid. Rate limit, concurrency limit or
+                monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
+        return unwrap(
+            self._with_raw_response.list_lighter_instruments(
+                x_archive_version0=x_archive_version0, request_options=request_options
+            ),
+        )
 
     @property
     def with_raw_response(self) -> LighterInstrumentsWithRawResponse:
@@ -73,13 +128,34 @@ class AsyncLighterInstruments:
         self._with_raw_response = AsyncLighterInstrumentsWithRawResponse(client, server, auth)
 
     async def get_lighter_instrument(
-        self, symbol: str, *, request_options: AsyncRequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResponseLighterInstrument:
         """Get details for a specific Lighter trading instrument. Returns a ``LighterInstrument`` object which includes
         fees, market ID, and minimum order amounts.
 
         Args:
             symbol: Trading pair symbol (e.g., ETH, BTC)
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -87,17 +163,45 @@ class AsyncLighterInstruments:
             Lighter instrument details
 
         Raises:
-            ApiError: Invalid request Authentication required Resource not found Rate limit exceeded ``error`` is
-                ``Error | RawError``."""
-        return unwrap(await self._with_raw_response.get_lighter_instrument(symbol, request_options=request_options))
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. Not found. ``not_found``:
+                the resource id is unknown. ``unsupported_for_venue``: the venue does not offer this datatype
+                (``available_on`` names where it is served). ``route_not_found``: no route matches the path. Rate limit,
+                concurrency limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse |
+                RawError``."""
+        return unwrap(
+            await self._with_raw_response.get_lighter_instrument(
+                symbol, x_archive_version0=x_archive_version0, request_options=request_options
+            ),
+        )
 
     async def list_lighter_instruments(
-        self, *, request_options: AsyncRequestOptionsOrDict | None = None
+        self,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResponseLighterInstrumentArray:
         """Get all available Lighter trading instruments with their specifications. Returns ``LighterInstrument``
         objects which include fees, market IDs, and minimum order amounts.
 
         Args:
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -105,8 +209,13 @@ class AsyncLighterInstruments:
             List of Lighter instruments
 
         Raises:
-            ApiError: Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
-        return unwrap(await self._with_raw_response.list_lighter_instruments(request_options=request_options))
+            ApiError: Authentication required: the API key is missing or invalid. Rate limit, concurrency limit or
+                monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
+        return unwrap(
+            await self._with_raw_response.list_lighter_instruments(
+                x_archive_version0=x_archive_version0, request_options=request_options
+            ),
+        )
 
     @property
     def with_raw_response(self) -> AsyncLighterInstrumentsWithRawResponse:
@@ -115,13 +224,34 @@ class AsyncLighterInstruments:
 
 class LighterInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Server, AuthSchemes]):
     def get_lighter_instrument(
-        self, symbol: str, *, request_options: RequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseLighterInstrument, GetLighterInstrumentErrorBody]:
         """Get details for a specific Lighter trading instrument. Returns a ``LighterInstrument`` object which includes
         fees, market ID, and minimum order amounts.
 
         Args:
             symbol: Trading pair symbol (e.g., ETH, BTC)
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -131,6 +261,7 @@ class LighterInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Server, Au
             http_method="GET",
             url_template=self._server.default("/v1/lighter/instruments/{symbol}"),
             path_params=[param[str]("symbol", symbol)],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[ApiResponseLighterInstrument],
             error_mapper=get_lighter_instrument_error_mapper,
@@ -138,12 +269,32 @@ class LighterInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Server, Au
         )
 
     def list_lighter_instruments(
-        self, *, request_options: RequestOptionsOrDict | None = None
+        self,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseLighterInstrumentArray, ListLighterInstrumentsErrorBody]:
         """Get all available Lighter trading instruments with their specifications. Returns ``LighterInstrument``
         objects which include fees, market IDs, and minimum order amounts.
 
         Args:
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -152,6 +303,7 @@ class LighterInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Server, Au
         return self._client.execute(
             http_method="GET",
             url_template=self._server.default("/v1/lighter/instruments"),
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[ApiResponseLighterInstrumentArray],
             error_mapper=list_lighter_instruments_error_mapper,
@@ -161,13 +313,34 @@ class LighterInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Server, Au
 
 class AsyncLighterInstrumentsWithRawResponse(SecuredRawResponse[AsyncRawClient, Server, AsyncAuthSchemes]):
     async def get_lighter_instrument(
-        self, symbol: str, *, request_options: AsyncRequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseLighterInstrument, GetLighterInstrumentErrorBody]:
         """Get details for a specific Lighter trading instrument. Returns a ``LighterInstrument`` object which includes
         fees, market ID, and minimum order amounts.
 
         Args:
             symbol: Trading pair symbol (e.g., ETH, BTC)
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -177,6 +350,7 @@ class AsyncLighterInstrumentsWithRawResponse(SecuredRawResponse[AsyncRawClient, 
             http_method="GET",
             url_template=self._server.default("/v1/lighter/instruments/{symbol}"),
             path_params=[param[str]("symbol", symbol)],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[ApiResponseLighterInstrument],
             error_mapper=get_lighter_instrument_error_mapper,
@@ -184,12 +358,32 @@ class AsyncLighterInstrumentsWithRawResponse(SecuredRawResponse[AsyncRawClient, 
         )
 
     async def list_lighter_instruments(
-        self, *, request_options: AsyncRequestOptionsOrDict | None = None
+        self,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseLighterInstrumentArray, ListLighterInstrumentsErrorBody]:
         """Get all available Lighter trading instruments with their specifications. Returns ``LighterInstrument``
         objects which include fees, market IDs, and minimum order amounts.
 
         Args:
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -198,6 +392,7 @@ class AsyncLighterInstrumentsWithRawResponse(SecuredRawResponse[AsyncRawClient, 
         return await self._client.execute(
             http_method="GET",
             url_template=self._server.default("/v1/lighter/instruments"),
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[ApiResponseLighterInstrumentArray],
             error_mapper=list_lighter_instruments_error_mapper,

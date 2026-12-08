@@ -16,9 +16,16 @@ from ..core import (
 from ..errors.get_hip3_order_flow_error import GetHip3OrderFlowErrorBody, get_hip3_order_flow_error_mapper
 from ..errors.get_hip3_order_history_error import GetHip3OrderHistoryErrorBody, get_hip3_order_history_error_mapper
 from ..errors.get_hip3_tpsl_error import GetHip3TpslErrorBody, get_hip3_tpsl_error_mapper
-from ..models.enums.granularity import GranularityOrStr
-from ..models.enums.order_type import OrderTypeOrStr
-from ..models.enums.status0_x_archive_hip3_builder_perps_orders_api import Status0XArchiveHip3BuilderPerpsOrdersApiOrStr
+from ..errors.get_hip3_twap_error import GetHip3TwapErrorBody, get_hip3_twap_error_mapper
+from ..errors.get_hip3_user_twap_error import GetHip3UserTwapErrorBody, get_hip3_user_twap_error_mapper
+from ..models.api_response_twap_array import ApiResponseTwapArray
+from ..models.enums.granularity import Granularity, GranularityOrStr
+from ..models.enums.interval0_xarchive_hip3_builder_perps_orders_api import (
+    Interval0XarchiveHip3BuilderPerpsOrdersApi,
+    Interval0XarchiveHip3BuilderPerpsOrdersApiOrStr,
+)
+from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
+from ..models.unions.time_input import TimeInput, TimeInputDict
 from ..models.v1_hyperliquid_hip3_orders_flow_response import V1HyperliquidHip3OrdersFlowResponse
 from ..models.v1_hyperliquid_hip3_orders_history_response import V1HyperliquidHip3OrdersHistoryResponse
 from ..models.v1_hyperliquid_hip3_orders_tpsl_response import V1HyperliquidHip3OrdersTpslResponse
@@ -33,23 +40,59 @@ class Hip3BuilderPerpsOrders:
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
-        granularity: GranularityOrStr | None = None,
+        interval: (
+            Interval0XarchiveHip3BuilderPerpsOrdersApiOrStr | None
+        ) = Interval0XarchiveHip3BuilderPerpsOrdersApi._1M,
+        granularity: GranularityOrStr | None = Granularity._1M,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> V1HyperliquidHip3OrdersFlowResponse:
-        """Get per-minute order flow aggregation for a HIP-3 symbol. Shows order placement and cancellation rates over
-        time.
+        """Get order flow aggregation for a HIP-3 symbol, in buckets of ``interval`` (1m by default). Shows order
+        placement and cancellation rates over time.
+
+        **Buckets:** each bucket is labelled by its open time in UTC, and buckets open on multiples of the bucket width
+        since the Unix epoch. A bucket with no order events is omitted. A bucket counts only the events inside ``[start,
+        end)``, so when ``start`` or ``end`` falls inside a bucket, that first or last bucket is partial; ``start`` and
+        ``end`` on bucket opens give whole buckets.
+
+        **Pagination:** results are oldest first. When ``meta.has_more`` is ``true``, pass the string
+        ``meta.next_cursor`` unchanged as ``cursor`` with the same filters to get the next page. Stop when
+        ``meta.has_more`` is ``false``.
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
-            limit: Maximum number of results (default: 1000, max: 10000)
-            granularity: Aggregation granularity
+            start: Start timestamp, inclusive (default: 24 hours before now). Accepts Unix milliseconds or an RFC 3339
+                UTC string such as ``2026-01-01T00:00:00Z``.
+            end: End timestamp, exclusive (default: now). Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            cursor: Pagination cursor: use the string ``meta.next_cursor`` returned when ``meta.has_more`` is ``true``,
+                passed back unchanged with the same filters. Do not parse or construct it. Stop when ``meta.has_more``
+                is ``false``.
+            limit: Maximum number of buckets, oldest first (default: 1000, max: 10000)
+            interval: Bucket width: ``1m`` (default), ``5m``, ``15m`` or ``1h``. Case-sensitive. Any other value answers
+                400.
+            granularity: Deprecated alias of ``interval``. ``interval`` wins when both are sent.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -57,7 +100,10 @@ class Hip3BuilderPerpsOrders:
             Order flow aggregation data
 
         Raises:
-            ApiError: Invalid request Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
         return unwrap(
             self._with_raw_response.get_hip3_order_flow(
                 symbol,
@@ -65,7 +111,9 @@ class Hip3BuilderPerpsOrders:
                 end=end,
                 cursor=cursor,
                 limit=limit,
+                interval=interval,
                 granularity=granularity,
+                x_archive_version0=x_archive_version0,
                 request_options=request_options,
             ),
         )
@@ -74,14 +122,15 @@ class Hip3BuilderPerpsOrders:
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
-        status: Status0XArchiveHip3BuilderPerpsOrdersApiOrStr | None = None,
-        order_type: OrderTypeOrStr | None = None,
+        status: str | None = None,
+        order_type: str | None = None,
         triggered: bool | None = None,
         user: str | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> V1HyperliquidHip3OrdersHistoryResponse:
         """Get order lifecycle events for a HIP-3 symbol. Includes order placements, modifications, fills,
@@ -89,14 +138,39 @@ class Hip3BuilderPerpsOrders:
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
+            start: Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 1000, max: 10000)
-            status: Filter by order status
-            order_type: Filter by order type
-            triggered: Filter by whether order was triggered
-            user: Filter by user wallet address
+            status: Keep events whose status equals this value exactly (case-sensitive), as Hyperliquid names it: for
+                example ``open``, ``filled``, ``canceled``, ``triggered``, ``rejected``, ``marginCanceled``,
+                ``reduceOnlyCanceled``, ``selfTradeCanceled`` or ``siblingFilledCanceled``.
+            order_type: Keep events whose order type equals this value exactly (case-sensitive), as Hyperliquid names
+                it: for example ``Limit``, ``Stop Market``, ``Stop Limit``, ``Take Profit Market`` or ``Take Profit
+                Limit``.
+            triggered: ``true`` keeps only events with status ``triggered``; ``false`` keeps every other event. Omit it
+                for all events.
+            user: Keep events for this wallet address. Exact match: send the address as it appears in responses
+                (lowercase ``0x`` hex).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -104,7 +178,10 @@ class Hip3BuilderPerpsOrders:
             Order lifecycle events
 
         Raises:
-            ApiError: Invalid request Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
         return unwrap(
             self._with_raw_response.get_hip3_order_history(
                 symbol,
@@ -116,6 +193,7 @@ class Hip3BuilderPerpsOrders:
                 order_type=order_type,
                 triggered=triggered,
                 user=user,
+                x_archive_version0=x_archive_version0,
                 request_options=request_options,
             ),
         )
@@ -124,11 +202,13 @@ class Hip3BuilderPerpsOrders:
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
         user: str | None = None,
+        triggered: bool | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> V1HyperliquidHip3OrdersTpslResponse:
         """Get take-profit and stop-loss order events for a HIP-3 symbol. Shows TP/SL placements, triggers, and
@@ -136,11 +216,32 @@ class Hip3BuilderPerpsOrders:
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
+            start: Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 1000, max: 10000)
             user: Filter by user wallet address
+            triggered: ``true`` keeps only events with status ``triggered``; ``false`` keeps every other event. Omit it
+                for all events.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -148,10 +249,148 @@ class Hip3BuilderPerpsOrders:
             TP/SL order events
 
         Raises:
-            ApiError: Invalid request Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
         return unwrap(
             self._with_raw_response.get_hip3_tpsl(
-                symbol, start=start, end=end, cursor=cursor, limit=limit, user=user, request_options=request_options
+                symbol,
+                start=start,
+                end=end,
+                cursor=cursor,
+                limit=limit,
+                user=user,
+                triggered=triggered,
+                x_archive_version0=x_archive_version0,
+                request_options=request_options,
+            ),
+        )
+
+    def get_hip3_twap(
+        self,
+        symbol: str,
+        *,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
+    ) -> ApiResponseTwapArray:
+        """TWAP order status events: ``activated``, ``waitingForTrigger``, ``finished``, ``terminated``, ``stopped``,
+        and ``error``. Each event carries the TWAP size, executed size and notional, duration, and trigger settings.
+        This route returns the events of one HIP-3 market. History starts June 17, 2026 18:00 UTC; a window that ends
+        before then returns an empty page with ``meta.coverage_from`` and ``meta.notice``. Events are ordered oldest
+        first. Page with ``meta.next_cursor`` until ``meta.has_more`` is false. A page never ends partway through a
+        millisecond, so it can hold fewer events than ``limit``.
+
+        Args:
+            symbol: HIP-3 symbol (case-sensitive, e.g., xyz:XYZ100)
+            start: Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago.
+            end: End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now.
+            cursor: Value of ``meta.next_cursor`` from the previous page. The next page starts after it.
+            limit: Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
+            request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
+                count and statuses.
+
+        Returns:
+            TWAP order status events
+
+        Raises:
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
+        return unwrap(
+            self._with_raw_response.get_hip3_twap(
+                symbol,
+                start=start,
+                end=end,
+                cursor=cursor,
+                limit=limit,
+                x_archive_version0=x_archive_version0,
+                request_options=request_options,
+            ),
+        )
+
+    def get_hip3_user_twap(
+        self,
+        user: str,
+        *,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
+    ) -> ApiResponseTwapArray:
+        """TWAP order status events: ``activated``, ``waitingForTrigger``, ``finished``, ``terminated``, ``stopped``,
+        and ``error``. Each event carries the TWAP size, executed size and notional, duration, and trigger settings.
+        This route returns the events of one wallet on HIP-3 markets. History starts June 17, 2026 18:00 UTC. Events are
+        ordered oldest first. Page with ``meta.next_cursor`` until ``meta.has_more`` is false. A page never ends partway
+        through a millisecond, so it can hold fewer events than ``limit``.
+
+        Args:
+            user: Wallet address: 0x followed by 40 hex characters (case-insensitive).
+            start: Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago.
+            end: End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now.
+            cursor: Value of ``meta.next_cursor`` from the previous page. The next page starts after it.
+            limit: Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
+            request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
+                count and statuses.
+
+        Returns:
+            TWAP order status events for the wallet
+
+        Raises:
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
+        return unwrap(
+            self._with_raw_response.get_hip3_user_twap(
+                user,
+                start=start,
+                end=end,
+                cursor=cursor,
+                limit=limit,
+                x_archive_version0=x_archive_version0,
+                request_options=request_options,
             ),
         )
 
@@ -168,23 +407,59 @@ class AsyncHip3BuilderPerpsOrders:
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
-        granularity: GranularityOrStr | None = None,
+        interval: (
+            Interval0XarchiveHip3BuilderPerpsOrdersApiOrStr | None
+        ) = Interval0XarchiveHip3BuilderPerpsOrdersApi._1M,
+        granularity: GranularityOrStr | None = Granularity._1M,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> V1HyperliquidHip3OrdersFlowResponse:
-        """Get per-minute order flow aggregation for a HIP-3 symbol. Shows order placement and cancellation rates over
-        time.
+        """Get order flow aggregation for a HIP-3 symbol, in buckets of ``interval`` (1m by default). Shows order
+        placement and cancellation rates over time.
+
+        **Buckets:** each bucket is labelled by its open time in UTC, and buckets open on multiples of the bucket width
+        since the Unix epoch. A bucket with no order events is omitted. A bucket counts only the events inside ``[start,
+        end)``, so when ``start`` or ``end`` falls inside a bucket, that first or last bucket is partial; ``start`` and
+        ``end`` on bucket opens give whole buckets.
+
+        **Pagination:** results are oldest first. When ``meta.has_more`` is ``true``, pass the string
+        ``meta.next_cursor`` unchanged as ``cursor`` with the same filters to get the next page. Stop when
+        ``meta.has_more`` is ``false``.
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
-            limit: Maximum number of results (default: 1000, max: 10000)
-            granularity: Aggregation granularity
+            start: Start timestamp, inclusive (default: 24 hours before now). Accepts Unix milliseconds or an RFC 3339
+                UTC string such as ``2026-01-01T00:00:00Z``.
+            end: End timestamp, exclusive (default: now). Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            cursor: Pagination cursor: use the string ``meta.next_cursor`` returned when ``meta.has_more`` is ``true``,
+                passed back unchanged with the same filters. Do not parse or construct it. Stop when ``meta.has_more``
+                is ``false``.
+            limit: Maximum number of buckets, oldest first (default: 1000, max: 10000)
+            interval: Bucket width: ``1m`` (default), ``5m``, ``15m`` or ``1h``. Case-sensitive. Any other value answers
+                400.
+            granularity: Deprecated alias of ``interval``. ``interval`` wins when both are sent.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -192,7 +467,10 @@ class AsyncHip3BuilderPerpsOrders:
             Order flow aggregation data
 
         Raises:
-            ApiError: Invalid request Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
         return unwrap(
             await self._with_raw_response.get_hip3_order_flow(
                 symbol,
@@ -200,7 +478,9 @@ class AsyncHip3BuilderPerpsOrders:
                 end=end,
                 cursor=cursor,
                 limit=limit,
+                interval=interval,
                 granularity=granularity,
+                x_archive_version0=x_archive_version0,
                 request_options=request_options,
             ),
         )
@@ -209,14 +489,15 @@ class AsyncHip3BuilderPerpsOrders:
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
-        status: Status0XArchiveHip3BuilderPerpsOrdersApiOrStr | None = None,
-        order_type: OrderTypeOrStr | None = None,
+        status: str | None = None,
+        order_type: str | None = None,
         triggered: bool | None = None,
         user: str | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> V1HyperliquidHip3OrdersHistoryResponse:
         """Get order lifecycle events for a HIP-3 symbol. Includes order placements, modifications, fills,
@@ -224,14 +505,39 @@ class AsyncHip3BuilderPerpsOrders:
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
+            start: Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 1000, max: 10000)
-            status: Filter by order status
-            order_type: Filter by order type
-            triggered: Filter by whether order was triggered
-            user: Filter by user wallet address
+            status: Keep events whose status equals this value exactly (case-sensitive), as Hyperliquid names it: for
+                example ``open``, ``filled``, ``canceled``, ``triggered``, ``rejected``, ``marginCanceled``,
+                ``reduceOnlyCanceled``, ``selfTradeCanceled`` or ``siblingFilledCanceled``.
+            order_type: Keep events whose order type equals this value exactly (case-sensitive), as Hyperliquid names
+                it: for example ``Limit``, ``Stop Market``, ``Stop Limit``, ``Take Profit Market`` or ``Take Profit
+                Limit``.
+            triggered: ``true`` keeps only events with status ``triggered``; ``false`` keeps every other event. Omit it
+                for all events.
+            user: Keep events for this wallet address. Exact match: send the address as it appears in responses
+                (lowercase ``0x`` hex).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -239,7 +545,10 @@ class AsyncHip3BuilderPerpsOrders:
             Order lifecycle events
 
         Raises:
-            ApiError: Invalid request Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
         return unwrap(
             await self._with_raw_response.get_hip3_order_history(
                 symbol,
@@ -251,6 +560,7 @@ class AsyncHip3BuilderPerpsOrders:
                 order_type=order_type,
                 triggered=triggered,
                 user=user,
+                x_archive_version0=x_archive_version0,
                 request_options=request_options,
             ),
         )
@@ -259,11 +569,13 @@ class AsyncHip3BuilderPerpsOrders:
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
         user: str | None = None,
+        triggered: bool | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> V1HyperliquidHip3OrdersTpslResponse:
         """Get take-profit and stop-loss order events for a HIP-3 symbol. Shows TP/SL placements, triggers, and
@@ -271,11 +583,32 @@ class AsyncHip3BuilderPerpsOrders:
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
+            start: Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 1000, max: 10000)
             user: Filter by user wallet address
+            triggered: ``true`` keeps only events with status ``triggered``; ``false`` keeps every other event. Omit it
+                for all events.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -283,10 +616,148 @@ class AsyncHip3BuilderPerpsOrders:
             TP/SL order events
 
         Raises:
-            ApiError: Invalid request Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
         return unwrap(
             await self._with_raw_response.get_hip3_tpsl(
-                symbol, start=start, end=end, cursor=cursor, limit=limit, user=user, request_options=request_options
+                symbol,
+                start=start,
+                end=end,
+                cursor=cursor,
+                limit=limit,
+                user=user,
+                triggered=triggered,
+                x_archive_version0=x_archive_version0,
+                request_options=request_options,
+            ),
+        )
+
+    async def get_hip3_twap(
+        self,
+        symbol: str,
+        *,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
+    ) -> ApiResponseTwapArray:
+        """TWAP order status events: ``activated``, ``waitingForTrigger``, ``finished``, ``terminated``, ``stopped``,
+        and ``error``. Each event carries the TWAP size, executed size and notional, duration, and trigger settings.
+        This route returns the events of one HIP-3 market. History starts June 17, 2026 18:00 UTC; a window that ends
+        before then returns an empty page with ``meta.coverage_from`` and ``meta.notice``. Events are ordered oldest
+        first. Page with ``meta.next_cursor`` until ``meta.has_more`` is false. A page never ends partway through a
+        millisecond, so it can hold fewer events than ``limit``.
+
+        Args:
+            symbol: HIP-3 symbol (case-sensitive, e.g., xyz:XYZ100)
+            start: Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago.
+            end: End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now.
+            cursor: Value of ``meta.next_cursor`` from the previous page. The next page starts after it.
+            limit: Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
+            request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
+                count and statuses.
+
+        Returns:
+            TWAP order status events
+
+        Raises:
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
+        return unwrap(
+            await self._with_raw_response.get_hip3_twap(
+                symbol,
+                start=start,
+                end=end,
+                cursor=cursor,
+                limit=limit,
+                x_archive_version0=x_archive_version0,
+                request_options=request_options,
+            ),
+        )
+
+    async def get_hip3_user_twap(
+        self,
+        user: str,
+        *,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
+    ) -> ApiResponseTwapArray:
+        """TWAP order status events: ``activated``, ``waitingForTrigger``, ``finished``, ``terminated``, ``stopped``,
+        and ``error``. Each event carries the TWAP size, executed size and notional, duration, and trigger settings.
+        This route returns the events of one wallet on HIP-3 markets. History starts June 17, 2026 18:00 UTC. Events are
+        ordered oldest first. Page with ``meta.next_cursor`` until ``meta.has_more`` is false. A page never ends partway
+        through a millisecond, so it can hold fewer events than ``limit``.
+
+        Args:
+            user: Wallet address: 0x followed by 40 hex characters (case-insensitive).
+            start: Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago.
+            end: End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now.
+            cursor: Value of ``meta.next_cursor`` from the previous page. The next page starts after it.
+            limit: Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
+            request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
+                count and statuses.
+
+        Returns:
+            TWAP order status events for the wallet
+
+        Raises:
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
+        return unwrap(
+            await self._with_raw_response.get_hip3_user_twap(
+                user,
+                start=start,
+                end=end,
+                cursor=cursor,
+                limit=limit,
+                x_archive_version0=x_archive_version0,
+                request_options=request_options,
             ),
         )
 
@@ -300,23 +771,59 @@ class Hip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[RawClient, Server
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
-        granularity: GranularityOrStr | None = None,
+        interval: (
+            Interval0XarchiveHip3BuilderPerpsOrdersApiOrStr | None
+        ) = Interval0XarchiveHip3BuilderPerpsOrdersApi._1M,
+        granularity: GranularityOrStr | None = Granularity._1M,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[V1HyperliquidHip3OrdersFlowResponse, GetHip3OrderFlowErrorBody]:
-        """Get per-minute order flow aggregation for a HIP-3 symbol. Shows order placement and cancellation rates over
-        time.
+        """Get order flow aggregation for a HIP-3 symbol, in buckets of ``interval`` (1m by default). Shows order
+        placement and cancellation rates over time.
+
+        **Buckets:** each bucket is labelled by its open time in UTC, and buckets open on multiples of the bucket width
+        since the Unix epoch. A bucket with no order events is omitted. A bucket counts only the events inside ``[start,
+        end)``, so when ``start`` or ``end`` falls inside a bucket, that first or last bucket is partial; ``start`` and
+        ``end`` on bucket opens give whole buckets.
+
+        **Pagination:** results are oldest first. When ``meta.has_more`` is ``true``, pass the string
+        ``meta.next_cursor`` unchanged as ``cursor`` with the same filters to get the next page. Stop when
+        ``meta.has_more`` is ``false``.
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
-            limit: Maximum number of results (default: 1000, max: 10000)
-            granularity: Aggregation granularity
+            start: Start timestamp, inclusive (default: 24 hours before now). Accepts Unix milliseconds or an RFC 3339
+                UTC string such as ``2026-01-01T00:00:00Z``.
+            end: End timestamp, exclusive (default: now). Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            cursor: Pagination cursor: use the string ``meta.next_cursor`` returned when ``meta.has_more`` is ``true``,
+                passed back unchanged with the same filters. Do not parse or construct it. Stop when ``meta.has_more``
+                is ``false``.
+            limit: Maximum number of buckets, oldest first (default: 1000, max: 10000)
+            interval: Bucket width: ``1m`` (default), ``5m``, ``15m`` or ``1h``. Case-sensitive. Any other value answers
+                400.
+            granularity: Deprecated alias of ``interval``. ``interval`` wins when both are sent.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -327,12 +834,14 @@ class Hip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[RawClient, Server
             url_template=self._server.default("/v1/hyperliquid/hip3/orders/{symbol}/flow"),
             path_params=[param[str]("symbol", symbol)],
             query_params=[
-                param[int | None]("start", start),
-                param[int | None]("end", end),
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
+                param[Interval0XarchiveHip3BuilderPerpsOrdersApiOrStr | None]("interval", interval),
                 param[GranularityOrStr | None]("granularity", granularity),
             ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[V1HyperliquidHip3OrdersFlowResponse],
             error_mapper=get_hip3_order_flow_error_mapper,
@@ -343,14 +852,15 @@ class Hip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[RawClient, Server
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
-        status: Status0XArchiveHip3BuilderPerpsOrdersApiOrStr | None = None,
-        order_type: OrderTypeOrStr | None = None,
+        status: str | None = None,
+        order_type: str | None = None,
         triggered: bool | None = None,
         user: str | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[V1HyperliquidHip3OrdersHistoryResponse, GetHip3OrderHistoryErrorBody]:
         """Get order lifecycle events for a HIP-3 symbol. Includes order placements, modifications, fills,
@@ -358,14 +868,39 @@ class Hip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[RawClient, Server
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
+            start: Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 1000, max: 10000)
-            status: Filter by order status
-            order_type: Filter by order type
-            triggered: Filter by whether order was triggered
-            user: Filter by user wallet address
+            status: Keep events whose status equals this value exactly (case-sensitive), as Hyperliquid names it: for
+                example ``open``, ``filled``, ``canceled``, ``triggered``, ``rejected``, ``marginCanceled``,
+                ``reduceOnlyCanceled``, ``selfTradeCanceled`` or ``siblingFilledCanceled``.
+            order_type: Keep events whose order type equals this value exactly (case-sensitive), as Hyperliquid names
+                it: for example ``Limit``, ``Stop Market``, ``Stop Limit``, ``Take Profit Market`` or ``Take Profit
+                Limit``.
+            triggered: ``true`` keeps only events with status ``triggered``; ``false`` keeps every other event. Omit it
+                for all events.
+            user: Keep events for this wallet address. Exact match: send the address as it appears in responses
+                (lowercase ``0x`` hex).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -376,15 +911,16 @@ class Hip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[RawClient, Server
             url_template=self._server.default("/v1/hyperliquid/hip3/orders/{symbol}/history"),
             path_params=[param[str]("symbol", symbol)],
             query_params=[
-                param[int | None]("start", start),
-                param[int | None]("end", end),
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
-                param[Status0XArchiveHip3BuilderPerpsOrdersApiOrStr | None]("status", status),
-                param[OrderTypeOrStr | None]("order_type", order_type),
+                param[str | None]("status", status),
+                param[str | None]("order_type", order_type),
                 param[bool | None]("triggered", triggered),
                 param[str | None]("user", user),
             ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[V1HyperliquidHip3OrdersHistoryResponse],
             error_mapper=get_hip3_order_history_error_mapper,
@@ -395,11 +931,13 @@ class Hip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[RawClient, Server
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
         user: str | None = None,
+        triggered: bool | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[V1HyperliquidHip3OrdersTpslResponse, GetHip3TpslErrorBody]:
         """Get take-profit and stop-loss order events for a HIP-3 symbol. Shows TP/SL placements, triggers, and
@@ -407,11 +945,32 @@ class Hip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[RawClient, Server
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
+            start: Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 1000, max: 10000)
             user: Filter by user wallet address
+            triggered: ``true`` keeps only events with status ``triggered``; ``false`` keeps every other event. Omit it
+                for all events.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -422,15 +981,142 @@ class Hip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[RawClient, Server
             url_template=self._server.default("/v1/hyperliquid/hip3/orders/{symbol}/tpsl"),
             path_params=[param[str]("symbol", symbol)],
             query_params=[
-                param[int | None]("start", start),
-                param[int | None]("end", end),
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
                 param[str | None]("user", user),
+                param[bool | None]("triggered", triggered),
             ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[V1HyperliquidHip3OrdersTpslResponse],
             error_mapper=get_hip3_tpsl_error_mapper,
+            request_options=request_options,
+        )
+
+    def get_hip3_twap(
+        self,
+        symbol: str,
+        *,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
+    ) -> ApiResult[ApiResponseTwapArray, GetHip3TwapErrorBody]:
+        """TWAP order status events: ``activated``, ``waitingForTrigger``, ``finished``, ``terminated``, ``stopped``,
+        and ``error``. Each event carries the TWAP size, executed size and notional, duration, and trigger settings.
+        This route returns the events of one HIP-3 market. History starts June 17, 2026 18:00 UTC; a window that ends
+        before then returns an empty page with ``meta.coverage_from`` and ``meta.notice``. Events are ordered oldest
+        first. Page with ``meta.next_cursor`` until ``meta.has_more`` is false. A page never ends partway through a
+        millisecond, so it can hold fewer events than ``limit``.
+
+        Args:
+            symbol: HIP-3 symbol (case-sensitive, e.g., xyz:XYZ100)
+            start: Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago.
+            end: End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now.
+            cursor: Value of ``meta.next_cursor`` from the previous page. The next page starts after it.
+            limit: Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
+            request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
+                count and statuses.
+
+        Returns:
+            An ``ApiResult`` holding the deserialized response or the error body."""
+        return self._client.execute(
+            http_method="GET",
+            url_template=self._server.default("/v1/hyperliquid/hip3/twap/{symbol}"),
+            path_params=[param[str]("symbol", symbol)],
+            query_params=[
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
+                param[str | None]("cursor", cursor),
+                param[int | None]("limit", limit),
+            ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
+            auth_scheme=self._auth.api_key_auth,
+            decoder=json_decoder[ApiResponseTwapArray],
+            error_mapper=get_hip3_twap_error_mapper,
+            request_options=request_options,
+        )
+
+    def get_hip3_user_twap(
+        self,
+        user: str,
+        *,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
+    ) -> ApiResult[ApiResponseTwapArray, GetHip3UserTwapErrorBody]:
+        """TWAP order status events: ``activated``, ``waitingForTrigger``, ``finished``, ``terminated``, ``stopped``,
+        and ``error``. Each event carries the TWAP size, executed size and notional, duration, and trigger settings.
+        This route returns the events of one wallet on HIP-3 markets. History starts June 17, 2026 18:00 UTC. Events are
+        ordered oldest first. Page with ``meta.next_cursor`` until ``meta.has_more`` is false. A page never ends partway
+        through a millisecond, so it can hold fewer events than ``limit``.
+
+        Args:
+            user: Wallet address: 0x followed by 40 hex characters (case-insensitive).
+            start: Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago.
+            end: End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now.
+            cursor: Value of ``meta.next_cursor`` from the previous page. The next page starts after it.
+            limit: Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
+            request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
+                count and statuses.
+
+        Returns:
+            An ``ApiResult`` holding the deserialized response or the error body."""
+        return self._client.execute(
+            http_method="GET",
+            url_template=self._server.default("/v1/hyperliquid/hip3/twap/user/{user}"),
+            path_params=[param[str]("user", user)],
+            query_params=[
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
+                param[str | None]("cursor", cursor),
+                param[int | None]("limit", limit),
+            ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
+            auth_scheme=self._auth.api_key_auth,
+            decoder=json_decoder[ApiResponseTwapArray],
+            error_mapper=get_hip3_user_twap_error_mapper,
             request_options=request_options,
         )
 
@@ -440,23 +1126,59 @@ class AsyncHip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[AsyncRawClie
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
-        granularity: GranularityOrStr | None = None,
+        interval: (
+            Interval0XarchiveHip3BuilderPerpsOrdersApiOrStr | None
+        ) = Interval0XarchiveHip3BuilderPerpsOrdersApi._1M,
+        granularity: GranularityOrStr | None = Granularity._1M,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[V1HyperliquidHip3OrdersFlowResponse, GetHip3OrderFlowErrorBody]:
-        """Get per-minute order flow aggregation for a HIP-3 symbol. Shows order placement and cancellation rates over
-        time.
+        """Get order flow aggregation for a HIP-3 symbol, in buckets of ``interval`` (1m by default). Shows order
+        placement and cancellation rates over time.
+
+        **Buckets:** each bucket is labelled by its open time in UTC, and buckets open on multiples of the bucket width
+        since the Unix epoch. A bucket with no order events is omitted. A bucket counts only the events inside ``[start,
+        end)``, so when ``start`` or ``end`` falls inside a bucket, that first or last bucket is partial; ``start`` and
+        ``end`` on bucket opens give whole buckets.
+
+        **Pagination:** results are oldest first. When ``meta.has_more`` is ``true``, pass the string
+        ``meta.next_cursor`` unchanged as ``cursor`` with the same filters to get the next page. Stop when
+        ``meta.has_more`` is ``false``.
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
-            limit: Maximum number of results (default: 1000, max: 10000)
-            granularity: Aggregation granularity
+            start: Start timestamp, inclusive (default: 24 hours before now). Accepts Unix milliseconds or an RFC 3339
+                UTC string such as ``2026-01-01T00:00:00Z``.
+            end: End timestamp, exclusive (default: now). Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            cursor: Pagination cursor: use the string ``meta.next_cursor`` returned when ``meta.has_more`` is ``true``,
+                passed back unchanged with the same filters. Do not parse or construct it. Stop when ``meta.has_more``
+                is ``false``.
+            limit: Maximum number of buckets, oldest first (default: 1000, max: 10000)
+            interval: Bucket width: ``1m`` (default), ``5m``, ``15m`` or ``1h``. Case-sensitive. Any other value answers
+                400.
+            granularity: Deprecated alias of ``interval``. ``interval`` wins when both are sent.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -467,12 +1189,14 @@ class AsyncHip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[AsyncRawClie
             url_template=self._server.default("/v1/hyperliquid/hip3/orders/{symbol}/flow"),
             path_params=[param[str]("symbol", symbol)],
             query_params=[
-                param[int | None]("start", start),
-                param[int | None]("end", end),
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
+                param[Interval0XarchiveHip3BuilderPerpsOrdersApiOrStr | None]("interval", interval),
                 param[GranularityOrStr | None]("granularity", granularity),
             ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[V1HyperliquidHip3OrdersFlowResponse],
             error_mapper=get_hip3_order_flow_error_mapper,
@@ -483,14 +1207,15 @@ class AsyncHip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[AsyncRawClie
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
-        status: Status0XArchiveHip3BuilderPerpsOrdersApiOrStr | None = None,
-        order_type: OrderTypeOrStr | None = None,
+        status: str | None = None,
+        order_type: str | None = None,
         triggered: bool | None = None,
         user: str | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[V1HyperliquidHip3OrdersHistoryResponse, GetHip3OrderHistoryErrorBody]:
         """Get order lifecycle events for a HIP-3 symbol. Includes order placements, modifications, fills,
@@ -498,14 +1223,39 @@ class AsyncHip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[AsyncRawClie
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
+            start: Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 1000, max: 10000)
-            status: Filter by order status
-            order_type: Filter by order type
-            triggered: Filter by whether order was triggered
-            user: Filter by user wallet address
+            status: Keep events whose status equals this value exactly (case-sensitive), as Hyperliquid names it: for
+                example ``open``, ``filled``, ``canceled``, ``triggered``, ``rejected``, ``marginCanceled``,
+                ``reduceOnlyCanceled``, ``selfTradeCanceled`` or ``siblingFilledCanceled``.
+            order_type: Keep events whose order type equals this value exactly (case-sensitive), as Hyperliquid names
+                it: for example ``Limit``, ``Stop Market``, ``Stop Limit``, ``Take Profit Market`` or ``Take Profit
+                Limit``.
+            triggered: ``true`` keeps only events with status ``triggered``; ``false`` keeps every other event. Omit it
+                for all events.
+            user: Keep events for this wallet address. Exact match: send the address as it appears in responses
+                (lowercase ``0x`` hex).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -516,15 +1266,16 @@ class AsyncHip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[AsyncRawClie
             url_template=self._server.default("/v1/hyperliquid/hip3/orders/{symbol}/history"),
             path_params=[param[str]("symbol", symbol)],
             query_params=[
-                param[int | None]("start", start),
-                param[int | None]("end", end),
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
-                param[Status0XArchiveHip3BuilderPerpsOrdersApiOrStr | None]("status", status),
-                param[OrderTypeOrStr | None]("order_type", order_type),
+                param[str | None]("status", status),
+                param[str | None]("order_type", order_type),
                 param[bool | None]("triggered", triggered),
                 param[str | None]("user", user),
             ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[V1HyperliquidHip3OrdersHistoryResponse],
             error_mapper=get_hip3_order_history_error_mapper,
@@ -535,11 +1286,13 @@ class AsyncHip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[AsyncRawClie
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 1000,
         user: str | None = None,
+        triggered: bool | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[V1HyperliquidHip3OrdersTpslResponse, GetHip3TpslErrorBody]:
         """Get take-profit and stop-loss order events for a HIP-3 symbol. Shows TP/SL placements, triggers, and
@@ -547,11 +1300,32 @@ class AsyncHip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[AsyncRawClie
 
         Args:
             symbol: HIP-3 symbol (case-sensitive, e.g., hyna:BTC, km:US500)
-            start: Start timestamp, Unix milliseconds (e.g. 1767225600000)
-            end: End timestamp, Unix milliseconds (e.g. 1767225600000)
-            cursor: Cursor for pagination (use the value from previous response's ``next_cursor``)
+            start: Start timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Accepts Unix milliseconds or an RFC 3339 UTC string such as ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 1000, max: 10000)
             user: Filter by user wallet address
+            triggered: ``true`` keeps only events with status ``triggered``; ``false`` keeps every other event. Omit it
+                for all events.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -562,14 +1336,141 @@ class AsyncHip3BuilderPerpsOrdersWithRawResponse(SecuredRawResponse[AsyncRawClie
             url_template=self._server.default("/v1/hyperliquid/hip3/orders/{symbol}/tpsl"),
             path_params=[param[str]("symbol", symbol)],
             query_params=[
-                param[int | None]("start", start),
-                param[int | None]("end", end),
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
                 param[str | None]("user", user),
+                param[bool | None]("triggered", triggered),
             ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[V1HyperliquidHip3OrdersTpslResponse],
             error_mapper=get_hip3_tpsl_error_mapper,
+            request_options=request_options,
+        )
+
+    async def get_hip3_twap(
+        self,
+        symbol: str,
+        *,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
+    ) -> ApiResult[ApiResponseTwapArray, GetHip3TwapErrorBody]:
+        """TWAP order status events: ``activated``, ``waitingForTrigger``, ``finished``, ``terminated``, ``stopped``,
+        and ``error``. Each event carries the TWAP size, executed size and notional, duration, and trigger settings.
+        This route returns the events of one HIP-3 market. History starts June 17, 2026 18:00 UTC; a window that ends
+        before then returns an empty page with ``meta.coverage_from`` and ``meta.notice``. Events are ordered oldest
+        first. Page with ``meta.next_cursor`` until ``meta.has_more`` is false. A page never ends partway through a
+        millisecond, so it can hold fewer events than ``limit``.
+
+        Args:
+            symbol: HIP-3 symbol (case-sensitive, e.g., xyz:XYZ100)
+            start: Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago.
+            end: End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now.
+            cursor: Value of ``meta.next_cursor`` from the previous page. The next page starts after it.
+            limit: Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
+            request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
+                count and statuses.
+
+        Returns:
+            An ``ApiResult`` holding the deserialized response or the error body."""
+        return await self._client.execute(
+            http_method="GET",
+            url_template=self._server.default("/v1/hyperliquid/hip3/twap/{symbol}"),
+            path_params=[param[str]("symbol", symbol)],
+            query_params=[
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
+                param[str | None]("cursor", cursor),
+                param[int | None]("limit", limit),
+            ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
+            auth_scheme=self._auth.api_key_auth,
+            decoder=async_json_decoder[ApiResponseTwapArray],
+            error_mapper=get_hip3_twap_error_mapper,
+            request_options=request_options,
+        )
+
+    async def get_hip3_user_twap(
+        self,
+        user: str,
+        *,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
+    ) -> ApiResult[ApiResponseTwapArray, GetHip3UserTwapErrorBody]:
+        """TWAP order status events: ``activated``, ``waitingForTrigger``, ``finished``, ``terminated``, ``stopped``,
+        and ``error``. Each event carries the TWAP size, executed size and notional, duration, and trigger settings.
+        This route returns the events of one wallet on HIP-3 markets. History starts June 17, 2026 18:00 UTC. Events are
+        ordered oldest first. Page with ``meta.next_cursor`` until ``meta.has_more`` is false. A page never ends partway
+        through a millisecond, so it can hold fewer events than ``limit``.
+
+        Args:
+            user: Wallet address: 0x followed by 40 hex characters (case-insensitive).
+            start: Start of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to 24 hours ago.
+            end: End of the window: Unix milliseconds or an RFC 3339 timestamp. Defaults to now.
+            cursor: Value of ``meta.next_cursor`` from the previous page. The next page starts after it.
+            limit: Maximum number of events to return (default: 100, max: 1000; larger values are capped at 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
+            request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
+                count and statuses.
+
+        Returns:
+            An ``ApiResult`` holding the deserialized response or the error body."""
+        return await self._client.execute(
+            http_method="GET",
+            url_template=self._server.default("/v1/hyperliquid/hip3/twap/user/{user}"),
+            path_params=[param[str]("user", user)],
+            query_params=[
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
+                param[str | None]("cursor", cursor),
+                param[int | None]("limit", limit),
+            ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
+            auth_scheme=self._auth.api_key_auth,
+            decoder=async_json_decoder[ApiResponseTwapArray],
+            error_mapper=get_hip3_user_twap_error_mapper,
             request_options=request_options,
         )

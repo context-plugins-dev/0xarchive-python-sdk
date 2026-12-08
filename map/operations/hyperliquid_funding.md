@@ -10,36 +10,40 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/hyperliquid/funding/{symbol}/current`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_current_hyperliquid_funding(symbol: str, *, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_current_hyperliquid_funding(symbol: str, *, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path
+- **Params**: `symbol` — path · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseFundingRate`
 - **Returns (raw)**: `ApiResult[ApiResponseFundingRate, GetCurrentHyperliquidFundingErrorBody]`
 - **Error**: `GetCurrentHyperliquidFundingErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 404, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 404, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseFundingRate` | `xarchive0/models/api_response_funding_rate.py` |
 | `GetCurrentHyperliquidFundingErrorBody` | `xarchive0/errors/get_current_hyperliquid_funding_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 
 ### client.hyperliquid_funding.get_hyperliquid_funding_history
 
 - **Route**: `GET /v1/hyperliquid/funding/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_hyperliquid_funding_history(symbol: str, *, start: int | None = None, end: int | None = None, cursor: int | None = None, limit: int | None = 100, interval: IntervalOrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_hyperliquid_funding_history(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, limit: int | None = 100, interval: IntervalOrStr | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `interval` — query
+- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `interval` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseFundingRateArray`
 - **Returns (raw)**: `ApiResult[ApiResponseFundingRateArray, GetHyperliquidFundingHistoryErrorBody]`
 - **Error**: `GetHyperliquidFundingHistoryErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
 | `IntervalOrStr` | `xarchive0/models/enums/interval.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseFundingRateArray` | `xarchive0/models/api_response_funding_rate_array.py` |
 | `GetHyperliquidFundingHistoryErrorBody` | `xarchive0/errors/get_hyperliquid_funding_history_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 

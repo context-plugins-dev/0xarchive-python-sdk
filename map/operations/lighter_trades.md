@@ -10,35 +10,41 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/lighter/trades/{symbol}/recent`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_lighter_recent_trades(symbol: str, *, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_lighter_recent_trades(symbol: str, *, limit: int | None = 100, side: SideBuyOrStr | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `limit` — query
-- **Returns (parsed)**: `ApiResponseLighterTradeArray0XArchiveLighterTradesApi`
-- **Returns (raw)**: `ApiResult[ApiResponseLighterTradeArray0XArchiveLighterTradesApi, GetLighterRecentTradesErrorBody]`
+- **Params**: `symbol` — path · `limit` — query · `side` — query · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponseLighterTradeArray`
+- **Returns (raw)**: `ApiResult[ApiResponseLighterTradeArray, GetLighterRecentTradesErrorBody]`
 - **Error**: `GetLighterRecentTradesErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
-| `ApiResponseLighterTradeArray0XArchiveLighterTradesApi` | `xarchive0/models/api_response_lighter_trade_array0_x_archive_lighter_trades_api.py` |
+| `SideBuyOrStr` | `xarchive0/models/enums/side_buy.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponseLighterTradeArray` | `xarchive0/models/api_response_lighter_trade_array.py` |
 | `GetLighterRecentTradesErrorBody` | `xarchive0/errors/get_lighter_recent_trades_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 
 ### client.lighter_trades.get_lighter_trades
 
 - **Route**: `GET /v1/lighter/trades/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_lighter_trades(symbol: str, *, start: int | None = None, end: int | None = None, cursor: str | None = None, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_lighter_trades(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, side: SideBuyOrStr | None = None, cursor: str | None = None, limit: int | None = 100, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query
-- **Returns (parsed)**: `ApiResponseLighterTradeArray0XArchiveLighterTradesApi`
-- **Returns (raw)**: `ApiResult[ApiResponseLighterTradeArray0XArchiveLighterTradesApi, GetLighterTradesErrorBody]`
+- **Params**: `symbol` — path · `start` — query · `end` — query · `side` — query · `cursor` — query · `limit` — query · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponseLighterTradeArray`
+- **Returns (raw)**: `ApiResult[ApiResponseLighterTradeArray, GetLighterTradesErrorBody]`
 - **Error**: `GetLighterTradesErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
-| `ApiResponseLighterTradeArray0XArchiveLighterTradesApi` | `xarchive0/models/api_response_lighter_trade_array0_x_archive_lighter_trades_api.py` |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `SideBuyOrStr` | `xarchive0/models/enums/side_buy.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponseLighterTradeArray` | `xarchive0/models/api_response_lighter_trade_array.py` |
 | `GetLighterTradesErrorBody` | `xarchive0/errors/get_lighter_trades_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 

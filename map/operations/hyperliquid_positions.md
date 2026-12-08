@@ -2,7 +2,7 @@
 
 # HyperliquidPositions — operations
 
-Accessor: `client.hyperliquid_positions` · Source: `xarchive0/apis/hyperliquid_positions.py` · 8 operations
+Accessor: `client.hyperliquid_positions` · Source: `xarchive0/apis/hyperliquid_positions.py` · 9 operations
 
 Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omit what its invariants table covers and are otherwise self-contained, so chunk at block level. Signatures are the sync parsed spelling; the async and raw spellings take the same parameter names, the async ones typing `request_options` as `AsyncRequestOptionsOrDict` (see sdk-map.md). **Type sources** names the module declaring each type an operation mentions, so resolving a body, return or error payload is a lookup rather than a search; the runtime types `RawError` and `ApiResult` are excluded.
 
@@ -29,7 +29,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/hyperliquid/positions/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_hyperliquid_market_positions(symbol: str, *, hour: int | None = None, side: SideLongOrStr | None = None, min_value: float | None = None, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_hyperliquid_market_positions(symbol: str, *, hour: int | None = None, side: Side0XarchiveHip3BuilderPerpsPositionsApiOrStr | None = None, min_value: float | None = None, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `hour` — query · `side` — query · `min_value` — query · `limit` — query · `cursor` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseMarketPositionArray`
@@ -39,7 +39,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 | Type | Source |
 | --- | --- |
-| `SideLongOrStr` | `xarchive0/models/enums/side_long.py` |
+| `Side0XarchiveHip3BuilderPerpsPositionsApiOrStr` | `xarchive0/models/enums/side0_xarchive_hip3_builder_perps_positions_api.py` |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseMarketPositionArray` | `xarchive0/models/api_response_market_position_array.py` |
 | `GetHyperliquidMarketPositionsErrorBody` | `xarchive0/errors/get_hyperliquid_market_positions_error.py` |
@@ -104,6 +104,27 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseAccountSummaryArray` | `xarchive0/models/api_response_account_summary_array.py` |
 | `GetHyperliquidWalletAccountHistoryErrorBody` | `xarchive0/errors/get_hyperliquid_wallet_account_history_error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
+
+### client.hyperliquid_positions.get_hyperliquid_wallet_funding
+
+- **Route**: `GET /v1/hyperliquid/wallets/{address}/funding`
+- **Auth**: `api_key_auth`
+- **Signature**: `def get_hyperliquid_wallet_funding(address: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, symbol: str | None = None, limit: int | None = 500, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+  - required, positional: `address`
+- **Params**: `address` — path · `start` — query · `end` — query · `symbol` — query · `limit` — query · `cursor` — query · `x_archive_version0` — header `0xArchive-Version`
+- **Returns (parsed)**: `ApiResponseFundingPaymentArray`
+- **Returns (raw)**: `ApiResult[ApiResponseFundingPaymentArray, GetHyperliquidWalletFundingErrorBody]`
+- **Error**: `GetHyperliquidWalletFundingErrorBody` — **Case A (typed)**
+- **Error arms**: `ErrorResponse` [400, 401, 403, 404, 429, 503] · `RawError` [anything unmapped]
+
+| Type | Source |
+| --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
+| `ApiResponseFundingPaymentArray` | `xarchive0/models/api_response_funding_payment_array.py` |
+| `GetHyperliquidWalletFundingErrorBody` | `xarchive0/errors/get_hyperliquid_wallet_funding_error.py` |
 | `ErrorResponse` | `xarchive0/models/error_response.py` |
 
 ### client.hyperliquid_positions.get_hyperliquid_wallet_position_changes

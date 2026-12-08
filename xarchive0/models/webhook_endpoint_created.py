@@ -5,8 +5,8 @@ from uuid import UUID
 from typing_extensions import TypedDict
 
 from ..core import RFC3339DateTime, SdkBaseModel
-from .enums.format0_x_archive_webhooks_endpoints_api import Format0XArchiveWebhooksEndpointsApiOrStr
-from .enums.status0_x_archive_webhooks_endpoints_api import Status0XArchiveWebhooksEndpointsApiOrStr
+from .enums.format_telegram import FormatTelegramOrStr
+from .enums.status0_xarchive_webhooks_endpoints_api import Status0XarchiveWebhooksEndpointsApiOrStr
 
 
 class WebhookEndpointCreated(SdkBaseModel):
@@ -22,13 +22,13 @@ class WebhookEndpointCreated(SdkBaseModel):
     description: str
     """Your own label for the endpoint."""
 
-    format: Format0XArchiveWebhooksEndpointsApiOrStr
+    format: FormatTelegramOrStr
     """How deliveries are rendered. ``json``: the signed JSON envelope (``WebhookDeliveryEnvelope``). ``discord`` and
     ``slack``: a chat message in that service's webhook format, still signed. ``telegram``: a message posted to a
     connected Telegram chat; Telegram endpoints are created by connecting a chat, not by URL, and their deliveries carry
     no signature."""
 
-    status: Status0XArchiveWebhooksEndpointsApiOrStr
+    status: Status0XarchiveWebhooksEndpointsApiOrStr
     """``active`` is serving. ``auto_disabled`` means a long run of failed deliveries switched it off; bring it back
     with the enable route, which also resets the failure count. ``disabled`` is reserved."""
 
@@ -47,8 +47,8 @@ class WebhookEndpointCreatedDict(TypedDict):
     id: UUID
     url: str
     description: str
-    format: Format0XArchiveWebhooksEndpointsApiOrStr
-    status: Status0XArchiveWebhooksEndpointsApiOrStr
+    format: FormatTelegramOrStr
+    status: Status0XarchiveWebhooksEndpointsApiOrStr
     consecutive_failures: int
     created_at: RFC3339DateTime
     secret: str

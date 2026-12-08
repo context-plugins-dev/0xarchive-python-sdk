@@ -4,7 +4,7 @@ from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, OptionalNullable, RFC3339DateTime, SdkBaseModel
 from .enums.continuity import ContinuityOrStr
-from .enums.side0_x_archive_hip3_builder_perps_positions_api import Side0XArchiveHip3BuilderPerpsPositionsApiOrStr
+from .enums.side_position_change import SidePositionChangeOrStr
 
 
 class PositionChange(SdkBaseModel):
@@ -30,7 +30,7 @@ class PositionChange(SdkBaseModel):
     dex: Optional[str] = UNSET
     """HIP-3 only: dex of the market."""
 
-    side: Side0XArchiveHip3BuilderPerpsPositionsApiOrStr
+    side: SidePositionChangeOrStr
     """Side of this account in the trade, exactly as on the trades routes: ``B`` (buy) or ``A`` (sell)."""
 
     price: str | None
@@ -126,7 +126,7 @@ class PositionChangeDict(TypedDict):
     symbol: str
     coin: str
     dex: NotRequired[str]
-    side: Side0XArchiveHip3BuilderPerpsPositionsApiOrStr
+    side: SidePositionChangeOrStr
     price: str | None
     size: str | None
     start_position: str | None

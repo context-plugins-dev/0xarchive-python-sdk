@@ -21,13 +21,9 @@ from ..errors.get_rh_lighter_open_interest_error import (
     GetRhLighterOpenInterestErrorBody,
     get_rh_lighter_open_interest_error_mapper,
 )
-from ..models.api_response_open_interest0_x_archive_lighter_on_robinhood_chain_open_interest_api import (
-    ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi,
-)
-from ..models.api_response_open_interest_array0_x_archive_lighter_on_robinhood_chain_open_interest_api import (
-    ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi,
-)
-from ..models.enums.interval0_x_archive_hyperliquid_breadth_api import Interval0XArchiveHyperliquidBreadthApiOrStr
+from ..models.api_response_open_interest import ApiResponseOpenInterest
+from ..models.api_response_open_interest_array import ApiResponseOpenInterestArray
+from ..models.enums.interval import IntervalOrStr
 from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..models.unions.time_input import TimeInput, TimeInputDict
 from ..server.server import Server
@@ -43,7 +39,7 @@ class LighterOnRobinhoodChainOpenInterest:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi:
+    ) -> ApiResponseOpenInterest:
         """Get the latest Lighter on Robinhood Chain open interest value for a perpetual market.
 
         Args:
@@ -93,10 +89,10 @@ class LighterOnRobinhoodChainOpenInterest:
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi:
+    ) -> ApiResponseOpenInterestArray:
         """Get historical Lighter on Robinhood Chain open interest for a perpetual market. Data available from August
         22, 2026 18:43 UTC.
 
@@ -167,7 +163,7 @@ class AsyncLighterOnRobinhoodChainOpenInterest:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi:
+    ) -> ApiResponseOpenInterest:
         """Get the latest Lighter on Robinhood Chain open interest value for a perpetual market.
 
         Args:
@@ -217,10 +213,10 @@ class AsyncLighterOnRobinhoodChainOpenInterest:
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi:
+    ) -> ApiResponseOpenInterestArray:
         """Get historical Lighter on Robinhood Chain open interest for a perpetual market. Data available from August
         22, 2026 18:43 UTC.
 
@@ -288,9 +284,7 @@ class LighterOnRobinhoodChainOpenInterestWithRawResponse(SecuredRawResponse[RawC
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi, GetCurrentRhLighterOpenInterestErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseOpenInterest, GetCurrentRhLighterOpenInterestErrorBody]:
         """Get the latest Lighter on Robinhood Chain open interest value for a perpetual market.
 
         Args:
@@ -324,7 +318,7 @@ class LighterOnRobinhoodChainOpenInterestWithRawResponse(SecuredRawResponse[RawC
             path_params=[param[str]("symbol", symbol)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi],
+            decoder=json_decoder[ApiResponseOpenInterest],
             error_mapper=get_current_rh_lighter_open_interest_error_mapper,
             request_options=request_options,
         )
@@ -337,12 +331,10 @@ class LighterOnRobinhoodChainOpenInterestWithRawResponse(SecuredRawResponse[RawC
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi, GetRhLighterOpenInterestErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseOpenInterestArray, GetRhLighterOpenInterestErrorBody]:
         """Get historical Lighter on Robinhood Chain open interest for a perpetual market. Data available from August
         22, 2026 18:43 UTC.
 
@@ -388,11 +380,11 @@ class LighterOnRobinhoodChainOpenInterestWithRawResponse(SecuredRawResponse[RawC
                 param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
-                param[Interval0XArchiveHyperliquidBreadthApiOrStr | None]("interval", interval),
+                param[IntervalOrStr | None]("interval", interval),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi],
+            decoder=json_decoder[ApiResponseOpenInterestArray],
             error_mapper=get_rh_lighter_open_interest_error_mapper,
             request_options=request_options,
         )
@@ -407,9 +399,7 @@ class AsyncLighterOnRobinhoodChainOpenInterestWithRawResponse(
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi, GetCurrentRhLighterOpenInterestErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseOpenInterest, GetCurrentRhLighterOpenInterestErrorBody]:
         """Get the latest Lighter on Robinhood Chain open interest value for a perpetual market.
 
         Args:
@@ -443,7 +433,7 @@ class AsyncLighterOnRobinhoodChainOpenInterestWithRawResponse(
             path_params=[param[str]("symbol", symbol)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseOpenInterest0XArchiveLighterOnRobinhoodChainOpenInterestApi],
+            decoder=async_json_decoder[ApiResponseOpenInterest],
             error_mapper=get_current_rh_lighter_open_interest_error_mapper,
             request_options=request_options,
         )
@@ -456,12 +446,10 @@ class AsyncLighterOnRobinhoodChainOpenInterestWithRawResponse(
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi, GetRhLighterOpenInterestErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseOpenInterestArray, GetRhLighterOpenInterestErrorBody]:
         """Get historical Lighter on Robinhood Chain open interest for a perpetual market. Data available from August
         22, 2026 18:43 UTC.
 
@@ -507,11 +495,11 @@ class AsyncLighterOnRobinhoodChainOpenInterestWithRawResponse(
                 param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
-                param[Interval0XArchiveHyperliquidBreadthApiOrStr | None]("interval", interval),
+                param[IntervalOrStr | None]("interval", interval),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseOpenInterestArray0XArchiveLighterOnRobinhoodChainOpenInterestApi],
+            decoder=async_json_decoder[ApiResponseOpenInterestArray],
             error_mapper=get_rh_lighter_open_interest_error_mapper,
             request_options=request_options,
         )

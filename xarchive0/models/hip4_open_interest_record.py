@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, OptionalNullable, RFC3339DateTime, SdkBaseModel
-from .enums.side0_x_archive_hip4_outcomes_instruments_api import Side0XArchiveHip4OutcomesInstrumentsApiOrInt
+from .enums.side0_xarchive_hip4_outcomes_instruments_api import Side0XarchiveHip4OutcomesInstrumentsApiOrInt
 
 
 class Hip4OpenInterestRecord(SdkBaseModel):
@@ -20,7 +20,7 @@ class Hip4OpenInterestRecord(SdkBaseModel):
     outcome_id: int
     """Numeric outcome identifier"""
 
-    side: Side0XArchiveHip4OutcomesInstrumentsApiOrInt
+    side: Side0XarchiveHip4OutcomesInstrumentsApiOrInt
     """Side index: 0 = Yes, 1 = No"""
 
     timestamp: RFC3339DateTime
@@ -41,7 +41,7 @@ class Hip4OpenInterestRecordDict(TypedDict):
     coin: str
     symbol: str
     outcome_id: int
-    side: Side0XArchiveHip4OutcomesInstrumentsApiOrInt
+    side: Side0XarchiveHip4OutcomesInstrumentsApiOrInt
     timestamp: RFC3339DateTime
     open_interest: str
     mark_price: NotRequired[str | None]

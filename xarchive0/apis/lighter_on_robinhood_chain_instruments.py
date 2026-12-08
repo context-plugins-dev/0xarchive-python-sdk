@@ -21,12 +21,8 @@ from ..errors.list_rh_lighter_instruments_error import (
     ListRhLighterInstrumentsErrorBody,
     list_rh_lighter_instruments_error_mapper,
 )
-from ..models.api_response_lighter_instrument0_x_archive_lighter_on_robinhood_chain_instruments_api import (
-    ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi,
-)
-from ..models.api_response_lighter_instrument_array0_x_archive_lighter_on_robinhood_chain_instruments_api import (
-    ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi,
-)
+from ..models.api_response_lighter_instrument import ApiResponseLighterInstrument
+from ..models.api_response_lighter_instrument_array import ApiResponseLighterInstrumentArray
 from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..server.server import Server
 
@@ -41,7 +37,7 @@ class LighterOnRobinhoodChainInstruments:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi:
+    ) -> ApiResponseLighterInstrument:
         """Get the specification of one Lighter on Robinhood Chain market. Returns a ``LighterInstrument`` object with
         fees, market ID, and minimum order amounts.
 
@@ -89,7 +85,7 @@ class LighterOnRobinhoodChainInstruments:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi:
+    ) -> ApiResponseLighterInstrumentArray:
         """List every Lighter on Robinhood Chain market with its specification: 84 USDG-quoted markets, 57 perpetuals
         (``market_type: perp``, uppercase symbols such as BTC) and 27 spot pairs (``market_type: spot``, dashed symbols
         such as AAPL-USDG). Returns ``LighterInstrument`` objects with fees, market IDs, and minimum order amounts.
@@ -143,7 +139,7 @@ class AsyncLighterOnRobinhoodChainInstruments:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi:
+    ) -> ApiResponseLighterInstrument:
         """Get the specification of one Lighter on Robinhood Chain market. Returns a ``LighterInstrument`` object with
         fees, market ID, and minimum order amounts.
 
@@ -191,7 +187,7 @@ class AsyncLighterOnRobinhoodChainInstruments:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi:
+    ) -> ApiResponseLighterInstrumentArray:
         """List every Lighter on Robinhood Chain market with its specification: 84 USDG-quoted markets, 57 perpetuals
         (``market_type: perp``, uppercase symbols such as BTC) and 27 spot pairs (``market_type: spot``, dashed symbols
         such as AAPL-USDG). Returns ``LighterInstrument`` objects with fees, market IDs, and minimum order amounts.
@@ -242,9 +238,7 @@ class LighterOnRobinhoodChainInstrumentsWithRawResponse(SecuredRawResponse[RawCl
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi, GetRhLighterInstrumentErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseLighterInstrument, GetRhLighterInstrumentErrorBody]:
         """Get the specification of one Lighter on Robinhood Chain market. Returns a ``LighterInstrument`` object with
         fees, market ID, and minimum order amounts.
 
@@ -279,7 +273,7 @@ class LighterOnRobinhoodChainInstrumentsWithRawResponse(SecuredRawResponse[RawCl
             path_params=[param[str]("symbol", symbol)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi],
+            decoder=json_decoder[ApiResponseLighterInstrument],
             error_mapper=get_rh_lighter_instrument_error_mapper,
             request_options=request_options,
         )
@@ -289,10 +283,7 @@ class LighterOnRobinhoodChainInstrumentsWithRawResponse(SecuredRawResponse[RawCl
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi,
-        ListRhLighterInstrumentsErrorBody,
-    ]:
+    ) -> ApiResult[ApiResponseLighterInstrumentArray, ListRhLighterInstrumentsErrorBody]:
         """List every Lighter on Robinhood Chain market with its specification: 84 USDG-quoted markets, 57 perpetuals
         (``market_type: perp``, uppercase symbols such as BTC) and 27 spot pairs (``market_type: spot``, dashed symbols
         such as AAPL-USDG). Returns ``LighterInstrument`` objects with fees, market IDs, and minimum order amounts.
@@ -326,7 +317,7 @@ class LighterOnRobinhoodChainInstrumentsWithRawResponse(SecuredRawResponse[RawCl
             url_template=self._server.default("/v1/rh-lighter/instruments"),
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi],
+            decoder=json_decoder[ApiResponseLighterInstrumentArray],
             error_mapper=list_rh_lighter_instruments_error_mapper,
             request_options=request_options,
         )
@@ -341,9 +332,7 @@ class AsyncLighterOnRobinhoodChainInstrumentsWithRawResponse(
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi, GetRhLighterInstrumentErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseLighterInstrument, GetRhLighterInstrumentErrorBody]:
         """Get the specification of one Lighter on Robinhood Chain market. Returns a ``LighterInstrument`` object with
         fees, market ID, and minimum order amounts.
 
@@ -378,7 +367,7 @@ class AsyncLighterOnRobinhoodChainInstrumentsWithRawResponse(
             path_params=[param[str]("symbol", symbol)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseLighterInstrument0XArchiveLighterOnRobinhoodChainInstrumentsApi],
+            decoder=async_json_decoder[ApiResponseLighterInstrument],
             error_mapper=get_rh_lighter_instrument_error_mapper,
             request_options=request_options,
         )
@@ -388,10 +377,7 @@ class AsyncLighterOnRobinhoodChainInstrumentsWithRawResponse(
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi,
-        ListRhLighterInstrumentsErrorBody,
-    ]:
+    ) -> ApiResult[ApiResponseLighterInstrumentArray, ListRhLighterInstrumentsErrorBody]:
         """List every Lighter on Robinhood Chain market with its specification: 84 USDG-quoted markets, 57 perpetuals
         (``market_type: perp``, uppercase symbols such as BTC) and 27 spot pairs (``market_type: spot``, dashed symbols
         such as AAPL-USDG). Returns ``LighterInstrument`` objects with fees, market IDs, and minimum order amounts.
@@ -425,7 +411,7 @@ class AsyncLighterOnRobinhoodChainInstrumentsWithRawResponse(
             url_template=self._server.default("/v1/rh-lighter/instruments"),
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseLighterInstrumentArray0XArchiveLighterOnRobinhoodChainInstrumentsApi],
+            decoder=async_json_decoder[ApiResponseLighterInstrumentArray],
             error_mapper=list_rh_lighter_instruments_error_mapper,
             request_options=request_options,
         )

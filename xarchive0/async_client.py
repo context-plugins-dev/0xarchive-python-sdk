@@ -84,7 +84,9 @@ from .base_client import DEFAULT_TIMEOUT, BaseXarchive0Client
 from .core import (
     OPERATING_SYSTEM,
     PYTHON_RUNTIME,
+    AsyncApiKeyCookieScheme,
     AsyncApiKeyHeaderScheme,
+    AsyncBearerAuthScheme,
     AsyncHttpClient,
     AsyncHttpx2Client,
     AsyncRawClient,
@@ -108,6 +110,8 @@ class AsyncXarchive0Client(BaseXarchive0Client[AsyncRawClient]):
         hooks: Sequence[AsyncSdkHook] | AsyncSdkHooksDict | None = None,
         custom_async_http_client: AsyncHttpClient | None = None,
         api_key_auth: str | Callable[[], Awaitable[str]] | None = None,
+        bearer_auth: str | Callable[[], Awaitable[str]] | None = None,
+        browser_session_cookie_auth: str | Callable[[], Awaitable[str]] | None = None,
     ) -> None:
         super().__init__(
             base_url=base_url, timeout=timeout, retry_options=retry_options, logging_options=logging_options
@@ -120,9 +124,9 @@ class AsyncXarchive0Client(BaseXarchive0Client[AsyncRawClient]):
             logging_options=self._logging_options,
             hooks=hooks if hooks is not None else [],
             global_headers=[
-                param[str]("User-Agent", "Xarchive0Client/1.6.1 Python"),
+                param[str]("User-Agent", "Xarchive0Client/1.16.0 Python"),
                 param[str]("X-APIMatic-Lang", "Python"),
-                param[str]("X-APIMatic-Package-Version", "1.6.1"),
+                param[str]("X-APIMatic-Package-Version", "1.16.0"),
                 param[str]("X-APIMatic-Gen-Version", "4.0.0"),
                 param[str]("X-APIMatic-OS", OPERATING_SYSTEM),
                 param[str]("X-APIMatic-Runtime", PYTHON_RUNTIME),
@@ -130,11 +134,23 @@ class AsyncXarchive0Client(BaseXarchive0Client[AsyncRawClient]):
         )
         if api_key_auth is None:
             api_key_auth = os.environ.get("XARCHIVE0_API_KEY_AUTH", "").strip() or None
+        if bearer_auth is None:
+            bearer_auth = os.environ.get("XARCHIVE0_BEARER_AUTH", "").strip() or None
+        if browser_session_cookie_auth is None:
+            browser_session_cookie_auth = os.environ.get("XARCHIVE0_BROWSER_SESSION_COOKIE_AUTH", "").strip() or None
         self._auth = AsyncAuthSchemes(
             api_key_auth=(
                 AsyncApiKeyHeaderScheme("X-API-Key", api_key_auth)
                 if api_key_auth is not None
                 else UnconfiguredAuthScheme("api_key_auth")
+            ),
+            bearer_auth=(
+                AsyncBearerAuthScheme(bearer_auth) if bearer_auth is not None else UnconfiguredAuthScheme("bearer_auth")
+            ),
+            browser_session_cookie_auth=(
+                AsyncApiKeyCookieScheme("ox_access_token", browser_session_cookie_auth)
+                if browser_session_cookie_auth is not None
+                else UnconfiguredAuthScheme("browser_session_cookie_auth")
             ),
         )
 

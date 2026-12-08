@@ -21,13 +21,9 @@ from ..errors.get_rh_lighter_funding_history_error import (
     GetRhLighterFundingHistoryErrorBody,
     get_rh_lighter_funding_history_error_mapper,
 )
-from ..models.api_response_funding_rate0_x_archive_lighter_on_robinhood_chain_funding_api import (
-    ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi,
-)
-from ..models.api_response_funding_rate_array0_x_archive_lighter_on_robinhood_chain_funding_api import (
-    ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi,
-)
-from ..models.enums.interval0_x_archive_hyperliquid_breadth_api import Interval0XArchiveHyperliquidBreadthApiOrStr
+from ..models.api_response_funding_rate import ApiResponseFundingRate
+from ..models.api_response_funding_rate_array import ApiResponseFundingRateArray
+from ..models.enums.interval import IntervalOrStr
 from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..models.unions.time_input import TimeInput, TimeInputDict
 from ..server.server import Server
@@ -43,7 +39,7 @@ class LighterOnRobinhoodChainFunding:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi:
+    ) -> ApiResponseFundingRate:
         """Get the latest Lighter on Robinhood Chain funding rate for a perpetual market. ``funding_rate`` is a
         fractional, non-annualized decimal, not percentage points.
 
@@ -94,10 +90,10 @@ class LighterOnRobinhoodChainFunding:
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi:
+    ) -> ApiResponseFundingRateArray:
         """Get historical Lighter on Robinhood Chain funding rates for a perpetual market. ``funding_rate`` is a
         fractional, non-annualized decimal, not percentage points. Data available from August 22, 2026 18:43 UTC.
 
@@ -168,7 +164,7 @@ class AsyncLighterOnRobinhoodChainFunding:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi:
+    ) -> ApiResponseFundingRate:
         """Get the latest Lighter on Robinhood Chain funding rate for a perpetual market. ``funding_rate`` is a
         fractional, non-annualized decimal, not percentage points.
 
@@ -219,10 +215,10 @@ class AsyncLighterOnRobinhoodChainFunding:
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi:
+    ) -> ApiResponseFundingRateArray:
         """Get historical Lighter on Robinhood Chain funding rates for a perpetual market. ``funding_rate`` is a
         fractional, non-annualized decimal, not percentage points. Data available from August 22, 2026 18:43 UTC.
 
@@ -290,9 +286,7 @@ class LighterOnRobinhoodChainFundingWithRawResponse(SecuredRawResponse[RawClient
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi, GetCurrentRhLighterFundingErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseFundingRate, GetCurrentRhLighterFundingErrorBody]:
         """Get the latest Lighter on Robinhood Chain funding rate for a perpetual market. ``funding_rate`` is a
         fractional, non-annualized decimal, not percentage points.
 
@@ -327,7 +321,7 @@ class LighterOnRobinhoodChainFundingWithRawResponse(SecuredRawResponse[RawClient
             path_params=[param[str]("symbol", symbol)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi],
+            decoder=json_decoder[ApiResponseFundingRate],
             error_mapper=get_current_rh_lighter_funding_error_mapper,
             request_options=request_options,
         )
@@ -340,12 +334,10 @@ class LighterOnRobinhoodChainFundingWithRawResponse(SecuredRawResponse[RawClient
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi, GetRhLighterFundingHistoryErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseFundingRateArray, GetRhLighterFundingHistoryErrorBody]:
         """Get historical Lighter on Robinhood Chain funding rates for a perpetual market. ``funding_rate`` is a
         fractional, non-annualized decimal, not percentage points. Data available from August 22, 2026 18:43 UTC.
 
@@ -391,11 +383,11 @@ class LighterOnRobinhoodChainFundingWithRawResponse(SecuredRawResponse[RawClient
                 param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
-                param[Interval0XArchiveHyperliquidBreadthApiOrStr | None]("interval", interval),
+                param[IntervalOrStr | None]("interval", interval),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi],
+            decoder=json_decoder[ApiResponseFundingRateArray],
             error_mapper=get_rh_lighter_funding_history_error_mapper,
             request_options=request_options,
         )
@@ -408,9 +400,7 @@ class AsyncLighterOnRobinhoodChainFundingWithRawResponse(SecuredRawResponse[Asyn
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi, GetCurrentRhLighterFundingErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseFundingRate, GetCurrentRhLighterFundingErrorBody]:
         """Get the latest Lighter on Robinhood Chain funding rate for a perpetual market. ``funding_rate`` is a
         fractional, non-annualized decimal, not percentage points.
 
@@ -445,7 +435,7 @@ class AsyncLighterOnRobinhoodChainFundingWithRawResponse(SecuredRawResponse[Asyn
             path_params=[param[str]("symbol", symbol)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseFundingRate0XArchiveLighterOnRobinhoodChainFundingApi],
+            decoder=async_json_decoder[ApiResponseFundingRate],
             error_mapper=get_current_rh_lighter_funding_error_mapper,
             request_options=request_options,
         )
@@ -458,12 +448,10 @@ class AsyncLighterOnRobinhoodChainFundingWithRawResponse(SecuredRawResponse[Asyn
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi, GetRhLighterFundingHistoryErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseFundingRateArray, GetRhLighterFundingHistoryErrorBody]:
         """Get historical Lighter on Robinhood Chain funding rates for a perpetual market. ``funding_rate`` is a
         fractional, non-annualized decimal, not percentage points. Data available from August 22, 2026 18:43 UTC.
 
@@ -509,11 +497,11 @@ class AsyncLighterOnRobinhoodChainFundingWithRawResponse(SecuredRawResponse[Asyn
                 param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
-                param[Interval0XArchiveHyperliquidBreadthApiOrStr | None]("interval", interval),
+                param[IntervalOrStr | None]("interval", interval),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseFundingRateArray0XArchiveLighterOnRobinhoodChainFundingApi],
+            decoder=async_json_decoder[ApiResponseFundingRateArray],
             error_mapper=get_rh_lighter_funding_history_error_mapper,
             request_options=request_options,
         )

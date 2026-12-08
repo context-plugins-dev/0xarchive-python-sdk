@@ -3,7 +3,7 @@ from __future__ import annotations
 from pydantic import ConfigDict
 from typing_extensions import NotRequired, TypedDict
 
-from ..core import UNSET, Optional, OptionalNullable, SdkBaseModel
+from ..core import UNSET, Optional, SdkBaseModel
 
 
 class WalletClassifyMetrics(SdkBaseModel):
@@ -22,7 +22,9 @@ class WalletClassifyMetrics(SdkBaseModel):
     unique_coins_traded: Optional[int] = UNSET
     uses_tpsl: Optional[bool] = UNSET
     uses_builder: Optional[bool] = UNSET
-    top_builder: OptionalNullable[str] = UNSET
+    top_builder: Optional[str] = UNSET
+    """Builder address this wallet routed the most orders through. Omitted when the wallet used no builder."""
+
     avg_order_size_usd: Optional[float] = UNSET
     max_order_size_usd: Optional[float] = UNSET
     median_cancel_speed_ms: Optional[float] = UNSET
@@ -59,7 +61,7 @@ class WalletClassifyMetricsDict(TypedDict):
     unique_coins_traded: NotRequired[int]
     uses_tpsl: NotRequired[bool]
     uses_builder: NotRequired[bool]
-    top_builder: NotRequired[str | None]
+    top_builder: NotRequired[str]
     avg_order_size_usd: NotRequired[float]
     max_order_size_usd: NotRequired[float]
     median_cancel_speed_ms: NotRequired[float]

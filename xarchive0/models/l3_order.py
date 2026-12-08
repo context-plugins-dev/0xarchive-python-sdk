@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing_extensions import TypedDict
 
 from ..core import SdkBaseModel
-from .enums.side0_x_archive_lighter_l3_order_book_api import Side0XArchiveLighterL3OrderBookApiOrStr
+from .enums.side0_xarchive_lighter_l3_order_book_api import Side0XarchiveLighterL3OrderBookApiOrStr
 
 
 class L3Order(SdkBaseModel):
@@ -15,7 +15,7 @@ class L3Order(SdkBaseModel):
     owner_account_index: int
     """Numeric Lighter account index associated with the resting order."""
 
-    side: Side0XArchiveLighterL3OrderBookApiOrStr
+    side: Side0XarchiveLighterL3OrderBookApiOrStr
     """Book side."""
 
     price: float
@@ -31,7 +31,7 @@ class L3Order(SdkBaseModel):
 class L3OrderDict(TypedDict):
     order_index: int
     owner_account_index: int
-    side: Side0XArchiveLighterL3OrderBookApiOrStr
+    side: Side0XarchiveLighterL3OrderBookApiOrStr
     price: float
     remaining_size: float
     original_size: float

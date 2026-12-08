@@ -4,9 +4,9 @@ from dataclasses import dataclass
 from typing import Final, TypeAlias
 
 from ..core import ErrorMapper, RawError, decode_json
-from ..models.error import Error
+from ..models.error_response import ErrorResponse
 
-GetCurrentHip4OpenInterestErrorBody: TypeAlias = Error | RawError
+GetCurrentHip4OpenInterestErrorBody: TypeAlias = ErrorResponse | RawError
 
 
 @dataclass(frozen=True, slots=True)
@@ -14,7 +14,7 @@ class _GetCurrentHip4OpenInterestError:
     def map(self, status_code: int, content: bytes) -> GetCurrentHip4OpenInterestErrorBody:
         match status_code:
             case 400 | 401 | 404 | 429:
-                return decode_json[Error](content)
+                return decode_json[ErrorResponse](content)
             case _:
                 return RawError(status_code, content)
 

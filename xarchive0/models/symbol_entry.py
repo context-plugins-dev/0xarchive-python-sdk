@@ -13,7 +13,7 @@ class SymbolEntry(SdkBaseModel):
 
     symbol: str
     exchange: str
-    """Venue-family key."""
+    """Venue-family key. The ``exchange`` filter of ``/v1/symbols`` takes the same values."""
 
     coverage_from: OptionalNullable[RFC3339DateTime] = UNSET
     coverage_to: OptionalNullable[RFC3339DateTime] = UNSET

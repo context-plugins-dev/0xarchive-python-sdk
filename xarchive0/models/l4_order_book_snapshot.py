@@ -13,7 +13,8 @@ class L4OrderBookSnapshot(SdkBaseModel):
     """Trading pair or market symbol."""
 
     timestamp: RFC3339DateTime
-    """Snapshot timestamp in UTC."""
+    """Time of the book (UTC). The latest book carries the block time of the last block applied to it; a book read at a
+    requested ``timestamp`` carries that instant."""
 
     checkpoint_timestamp: RFC3339DateTime
     """Timestamp of the checkpoint used for this snapshot."""

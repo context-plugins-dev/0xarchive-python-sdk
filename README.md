@@ -9,7 +9,7 @@ The 0xarchive SDK for Python provides access to the [0xarchive REST APIs](https:
 > **[SDK map](sdk-map.md)** -- a lookup index of the SDK's entire Python surface. Consult it before
 > scanning the source tree; details under [SDK map](#sdk-map).
 
-REST API for current and historical market data from Hyperliquid and Lighter. Hyperliquid coverage includes core perpetuals, Spot, HIP-3 builder perpetuals, and HIP-4 outcome markets. Coverage and access requirements vary by route. See https://docs.0xarchive.io/ for authentication, limits, and examples.
+Operations tagged Data Quality across 2 of this provider's published API definitions: 0xarchive-openapi_2.json, 0xarchive-openapi.json. Each path carries the servers of the definition it was published in.
 
 ---
 
@@ -40,7 +40,9 @@ Construct `Xarchive0Client` with keyword arguments, and call `close()` when you 
 ```python
 from xarchive0 import Xarchive0Client
 
-client = Xarchive0Client(api_key_auth="YOUR_API_KEY")
+client = Xarchive0Client(
+    api_key_auth="YOUR_API_KEY", bearer_auth="YOUR_BEARER_TOKEN", browser_session_cookie_auth="YOUR_API_KEY"
+)
 
 # TODO: call endpoints here -- see api-reference.md
 
@@ -64,7 +66,9 @@ from xarchive0 import AsyncXarchive0Client
 
 
 async def main() -> None:
-    client = AsyncXarchive0Client(api_key_auth="YOUR_API_KEY")
+    client = AsyncXarchive0Client(
+        api_key_auth="YOUR_API_KEY", bearer_auth="YOUR_BEARER_TOKEN", browser_session_cookie_auth="YOUR_API_KEY"
+    )
     # TODO: call endpoints here, awaiting each -- see api-reference.md
     await client.aclose()
 
@@ -87,15 +91,15 @@ Two generated references cover the SDK; each answers a different question:
 | **[API Reference](api-reference.md)** | Usage guidance for a single **parsed** operation: `client.<group>.<operation>(...)` returns the typed payload and raises `ApiError` on any non-2xx, with `.error` the typed error body, or `RawError` for a status the operation does not document. |
 | **[Raw API Reference](raw-api-reference.md)** | The same for the **raw** variant: `client.<group>.with_raw_response.<operation>(...)` returns `ApiResult[T, E]` and never raises for an API error. |
 
-Both API references carry every one of the 221 operations, with a sync and an async sample and a parameter table each.
+Both API references carry every one of the 239 operations, with a sync and an async sample and a parameter table each.
 
 ## Authentication
 
 Pass one keyword argument per security scheme the API declares, as the [Quick Start](#quick-start) samples do.
 
-- **A function instead of a value.** `api_key_auth` also takes a function, called on every request. On `AsyncXarchive0Client` it is an `async def`. It must return the credential: one that returns `None` raises `AuthSchemeError` before anything is sent, and so does an empty token or key, whether returned or passed directly.
+- **A function instead of a value.** `api_key_auth`, `bearer_auth` and `browser_session_cookie_auth` also take a function, called on every request. On `AsyncXarchive0Client` it is an `async def`. It must return the credential: one that returns `None` raises `AuthSchemeError` before anything is sent, and so does an empty token or key, whether returned or passed directly.
 - **A missing credential.** A client builds with any subset of the credentials. Calling an operation whose credential is unset raises `AuthSchemeError` before anything is sent, naming the keyword to pass.
-- **From the environment.** A keyword left unset is read from the environment when the client is built: `api_key_auth` from `XARCHIVE0_API_KEY_AUTH`. A blank variable counts as unset, and a value passed in code always wins.
+- **From the environment.** A keyword left unset is read from the environment when the client is built: `api_key_auth` from `XARCHIVE0_API_KEY_AUTH`; `bearer_auth` from `XARCHIVE0_BEARER_AUTH`; `browser_session_cookie_auth` from `XARCHIVE0_BROWSER_SESSION_COOKIE_AUTH`. A blank variable counts as unset, and a value passed in code always wins.
 
 ## SDK map
 
@@ -111,7 +115,7 @@ Everything the SDK raises for a call derives from `SdkError`, which names the ca
 from xarchive0.core import ApiError, SdkConnectionError, SdkError
 
 try:
-    response = client.data_quality.get_data_quality_coverage()
+    response = client.data_quality.get_data_quality_coverage(x_archive_version0=XArchiveVersion0._2026_10_01)
 except ApiError as e:
     # An error status: the decoded body is e.error.
     print(e.status_code, e.error)

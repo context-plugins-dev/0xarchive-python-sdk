@@ -21,15 +21,11 @@ from ..errors.get_rh_lighter_orderbook_history_error import (
     GetRhLighterOrderbookHistoryErrorBody,
     get_rh_lighter_orderbook_history_error_mapper,
 )
-from ..models.api_response_order_book0_x_archive_lighter_on_robinhood_chain_order_book_api import (
-    ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi,
-)
-from ..models.api_response_order_book_array0_x_archive_lighter_on_robinhood_chain_order_book_api import (
-    ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi,
-)
-from ..models.enums.granularity0_x_archive_lighter_l3_order_book_api import (
-    Granularity0XArchiveLighterL3OrderBookApi,
-    Granularity0XArchiveLighterL3OrderBookApiOrStr,
+from ..models.api_response_order_book import ApiResponseOrderBook
+from ..models.api_response_order_book_array import ApiResponseOrderBookArray
+from ..models.enums.granularity0_xarchive_lighter_on_robinhood_chain_order_book_api import (
+    Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi,
+    Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr,
 )
 from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..models.unions.time_input import TimeInput, TimeInputDict
@@ -48,9 +44,11 @@ class LighterOnRobinhoodChainOrderBook:
         depth: int | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi:
+    ) -> ApiResponseOrderBook:
         """Get the latest Lighter on Robinhood Chain L2 order book, or the book at a specific timestamp. Returns price,
-        size, and order count at each level. Served from August 22, 2026 18:43 UTC.
+        size, and order count at each level. Served from August 22, 2026 18:43 UTC. The book's ``timestamp`` is the time
+        of its last recorded change at or before the requested instant, or of the checkpoint when nothing changed after
+        it (for the latest book, the newest of these), not the instant requested.
 
         Args:
             symbol: Market symbol on Lighter on Robinhood Chain. Perpetuals use the uppercase base symbol (BTC); spot
@@ -110,14 +108,15 @@ class LighterOnRobinhoodChainOrderBook:
         limit: int | None = 100,
         depth: int | None = None,
         granularity: (
-            Granularity0XArchiveLighterL3OrderBookApiOrStr | None
-        ) = Granularity0XArchiveLighterL3OrderBookApi.CHECKPOINT,
+            Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr | None
+        ) = Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.CHECKPOINT,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi:
+    ) -> ApiResponseOrderBookArray:
         """Get historical Lighter on Robinhood Chain L2 order book snapshots within a time range with configurable
         resolution. History starts August 22, 2026 18:43 UTC at every granularity. Use the ``granularity`` parameter to
-        control data resolution.
+        control data resolution. At ``30s``, ``10s`` and ``1s`` granularity, a window that ends after the book's newest
+        recorded change or checkpoint stops there instead of repeating the last book up to ``end``.
 
         **Tick-Level Data:** When ``granularity=tick``, the response format changes. Instead of returning snapshots in
         the ``data`` array, it returns:
@@ -206,9 +205,11 @@ class AsyncLighterOnRobinhoodChainOrderBook:
         depth: int | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi:
+    ) -> ApiResponseOrderBook:
         """Get the latest Lighter on Robinhood Chain L2 order book, or the book at a specific timestamp. Returns price,
-        size, and order count at each level. Served from August 22, 2026 18:43 UTC.
+        size, and order count at each level. Served from August 22, 2026 18:43 UTC. The book's ``timestamp`` is the time
+        of its last recorded change at or before the requested instant, or of the checkpoint when nothing changed after
+        it (for the latest book, the newest of these), not the instant requested.
 
         Args:
             symbol: Market symbol on Lighter on Robinhood Chain. Perpetuals use the uppercase base symbol (BTC); spot
@@ -268,14 +269,15 @@ class AsyncLighterOnRobinhoodChainOrderBook:
         limit: int | None = 100,
         depth: int | None = None,
         granularity: (
-            Granularity0XArchiveLighterL3OrderBookApiOrStr | None
-        ) = Granularity0XArchiveLighterL3OrderBookApi.CHECKPOINT,
+            Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr | None
+        ) = Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.CHECKPOINT,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi:
+    ) -> ApiResponseOrderBookArray:
         """Get historical Lighter on Robinhood Chain L2 order book snapshots within a time range with configurable
         resolution. History starts August 22, 2026 18:43 UTC at every granularity. Use the ``granularity`` parameter to
-        control data resolution.
+        control data resolution. At ``30s``, ``10s`` and ``1s`` granularity, a window that ends after the book's newest
+        recorded change or checkpoint stops there instead of repeating the last book up to ``end``.
 
         **Tick-Level Data:** When ``granularity=tick``, the response format changes. Instead of returning snapshots in
         the ``data`` array, it returns:
@@ -361,9 +363,11 @@ class LighterOnRobinhoodChainOrderBookWithRawResponse(SecuredRawResponse[RawClie
         depth: int | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi, GetRhLighterOrderbookErrorBody]:
+    ) -> ApiResult[ApiResponseOrderBook, GetRhLighterOrderbookErrorBody]:
         """Get the latest Lighter on Robinhood Chain L2 order book, or the book at a specific timestamp. Returns price,
-        size, and order count at each level. Served from August 22, 2026 18:43 UTC.
+        size, and order count at each level. Served from August 22, 2026 18:43 UTC. The book's ``timestamp`` is the time
+        of its last recorded change at or before the requested instant, or of the checkpoint when nothing changed after
+        it (for the latest book, the newest of these), not the instant requested.
 
         Args:
             symbol: Market symbol on Lighter on Robinhood Chain. Perpetuals use the uppercase base symbol (BTC); spot
@@ -403,7 +407,7 @@ class LighterOnRobinhoodChainOrderBookWithRawResponse(SecuredRawResponse[RawClie
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi],
+            decoder=json_decoder[ApiResponseOrderBook],
             error_mapper=get_rh_lighter_orderbook_error_mapper,
             request_options=request_options,
         )
@@ -419,16 +423,15 @@ class LighterOnRobinhoodChainOrderBookWithRawResponse(SecuredRawResponse[RawClie
         limit: int | None = 100,
         depth: int | None = None,
         granularity: (
-            Granularity0XArchiveLighterL3OrderBookApiOrStr | None
-        ) = Granularity0XArchiveLighterL3OrderBookApi.CHECKPOINT,
+            Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr | None
+        ) = Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.CHECKPOINT,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi, GetRhLighterOrderbookHistoryErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseOrderBookArray, GetRhLighterOrderbookHistoryErrorBody]:
         """Get historical Lighter on Robinhood Chain L2 order book snapshots within a time range with configurable
         resolution. History starts August 22, 2026 18:43 UTC at every granularity. Use the ``granularity`` parameter to
-        control data resolution.
+        control data resolution. At ``30s``, ``10s`` and ``1s`` granularity, a window that ends after the book's newest
+        recorded change or checkpoint stops there instead of repeating the last book up to ``end``.
 
         **Tick-Level Data:** When ``granularity=tick``, the response format changes. Instead of returning snapshots in
         the ``data`` array, it returns:
@@ -490,11 +493,11 @@ class LighterOnRobinhoodChainOrderBookWithRawResponse(SecuredRawResponse[RawClie
                 param[int | None]("cursor_seq", cursor_seq),
                 param[int | None]("limit", limit),
                 param[int | None]("depth", depth),
-                param[Granularity0XArchiveLighterL3OrderBookApiOrStr | None]("granularity", granularity),
+                param[Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr | None]("granularity", granularity),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi],
+            decoder=json_decoder[ApiResponseOrderBookArray],
             error_mapper=get_rh_lighter_orderbook_history_error_mapper,
             request_options=request_options,
         )
@@ -511,9 +514,11 @@ class AsyncLighterOnRobinhoodChainOrderBookWithRawResponse(
         depth: int | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi, GetRhLighterOrderbookErrorBody]:
+    ) -> ApiResult[ApiResponseOrderBook, GetRhLighterOrderbookErrorBody]:
         """Get the latest Lighter on Robinhood Chain L2 order book, or the book at a specific timestamp. Returns price,
-        size, and order count at each level. Served from August 22, 2026 18:43 UTC.
+        size, and order count at each level. Served from August 22, 2026 18:43 UTC. The book's ``timestamp`` is the time
+        of its last recorded change at or before the requested instant, or of the checkpoint when nothing changed after
+        it (for the latest book, the newest of these), not the instant requested.
 
         Args:
             symbol: Market symbol on Lighter on Robinhood Chain. Perpetuals use the uppercase base symbol (BTC); spot
@@ -553,7 +558,7 @@ class AsyncLighterOnRobinhoodChainOrderBookWithRawResponse(
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi],
+            decoder=async_json_decoder[ApiResponseOrderBook],
             error_mapper=get_rh_lighter_orderbook_error_mapper,
             request_options=request_options,
         )
@@ -569,16 +574,15 @@ class AsyncLighterOnRobinhoodChainOrderBookWithRawResponse(
         limit: int | None = 100,
         depth: int | None = None,
         granularity: (
-            Granularity0XArchiveLighterL3OrderBookApiOrStr | None
-        ) = Granularity0XArchiveLighterL3OrderBookApi.CHECKPOINT,
+            Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr | None
+        ) = Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.CHECKPOINT,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi, GetRhLighterOrderbookHistoryErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseOrderBookArray, GetRhLighterOrderbookHistoryErrorBody]:
         """Get historical Lighter on Robinhood Chain L2 order book snapshots within a time range with configurable
         resolution. History starts August 22, 2026 18:43 UTC at every granularity. Use the ``granularity`` parameter to
-        control data resolution.
+        control data resolution. At ``30s``, ``10s`` and ``1s`` granularity, a window that ends after the book's newest
+        recorded change or checkpoint stops there instead of repeating the last book up to ``end``.
 
         **Tick-Level Data:** When ``granularity=tick``, the response format changes. Instead of returning snapshots in
         the ``data`` array, it returns:
@@ -640,11 +644,11 @@ class AsyncLighterOnRobinhoodChainOrderBookWithRawResponse(
                 param[int | None]("cursor_seq", cursor_seq),
                 param[int | None]("limit", limit),
                 param[int | None]("depth", depth),
-                param[Granularity0XArchiveLighterL3OrderBookApiOrStr | None]("granularity", granularity),
+                param[Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr | None]("granularity", granularity),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi],
+            decoder=async_json_decoder[ApiResponseOrderBookArray],
             error_mapper=get_rh_lighter_orderbook_history_error_mapper,
             request_options=request_options,
         )

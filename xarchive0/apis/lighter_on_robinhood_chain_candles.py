@@ -14,12 +14,10 @@ from ..core import (
     unwrap,
 )
 from ..errors.get_rh_lighter_candles_error import GetRhLighterCandlesErrorBody, get_rh_lighter_candles_error_mapper
-from ..models.api_response_candle_array0_x_archive_lighter_on_robinhood_chain_candles_api import (
-    ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi,
-)
-from ..models.enums.interval0_x_archive_hip3_builder_perps_candles_api import (
-    Interval0XArchiveHip3BuilderPerpsCandlesApi,
-    Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr,
+from ..models.api_response_candle_array import ApiResponseCandleArray
+from ..models.enums.interval0_xarchive_hip3_builder_perps_candles_api import (
+    Interval0XarchiveHip3BuilderPerpsCandlesApi,
+    Interval0XarchiveHip3BuilderPerpsCandlesApiOrStr,
 )
 from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..models.unions.time_input import TimeInput, TimeInputDict
@@ -37,13 +35,13 @@ class LighterOnRobinhoodChainCandles:
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
         interval: (
-            Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr | None
-        ) = Interval0XArchiveHip3BuilderPerpsCandlesApi._1H,
+            Interval0XarchiveHip3BuilderPerpsCandlesApiOrStr | None
+        ) = Interval0XarchiveHip3BuilderPerpsCandlesApi._1H,
         cursor: str | None = None,
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi:
+    ) -> ApiResponseCandleArray:
         """Get Lighter on Robinhood Chain OHLCV candles derived from canonical trades, from June 26, 2026. Supports
         intervals from 1 minute to 1 week. Until candles are enabled for this deployment the route answers with an error
         instead of empty data.
@@ -121,13 +119,13 @@ class AsyncLighterOnRobinhoodChainCandles:
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
         interval: (
-            Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr | None
-        ) = Interval0XArchiveHip3BuilderPerpsCandlesApi._1H,
+            Interval0XarchiveHip3BuilderPerpsCandlesApiOrStr | None
+        ) = Interval0XarchiveHip3BuilderPerpsCandlesApi._1H,
         cursor: str | None = None,
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi:
+    ) -> ApiResponseCandleArray:
         """Get Lighter on Robinhood Chain OHLCV candles derived from canonical trades, from June 26, 2026. Supports
         intervals from 1 minute to 1 week. Until candles are enabled for this deployment the route answers with an error
         instead of empty data.
@@ -202,13 +200,13 @@ class LighterOnRobinhoodChainCandlesWithRawResponse(SecuredRawResponse[RawClient
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
         interval: (
-            Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr | None
-        ) = Interval0XArchiveHip3BuilderPerpsCandlesApi._1H,
+            Interval0XarchiveHip3BuilderPerpsCandlesApiOrStr | None
+        ) = Interval0XarchiveHip3BuilderPerpsCandlesApi._1H,
         cursor: str | None = None,
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi, GetRhLighterCandlesErrorBody]:
+    ) -> ApiResult[ApiResponseCandleArray, GetRhLighterCandlesErrorBody]:
         """Get Lighter on Robinhood Chain OHLCV candles derived from canonical trades, from June 26, 2026. Supports
         intervals from 1 minute to 1 week. Until candles are enabled for this deployment the route answers with an error
         instead of empty data.
@@ -258,13 +256,13 @@ class LighterOnRobinhoodChainCandlesWithRawResponse(SecuredRawResponse[RawClient
             query_params=[
                 param[TimeInput | TimeInputDict | None]("start", start),
                 param[TimeInput | TimeInputDict | None]("end", end),
-                param[Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr | None]("interval", interval),
+                param[Interval0XarchiveHip3BuilderPerpsCandlesApiOrStr | None]("interval", interval),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi],
+            decoder=json_decoder[ApiResponseCandleArray],
             error_mapper=get_rh_lighter_candles_error_mapper,
             request_options=request_options,
         )
@@ -278,13 +276,13 @@ class AsyncLighterOnRobinhoodChainCandlesWithRawResponse(SecuredRawResponse[Asyn
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
         interval: (
-            Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr | None
-        ) = Interval0XArchiveHip3BuilderPerpsCandlesApi._1H,
+            Interval0XarchiveHip3BuilderPerpsCandlesApiOrStr | None
+        ) = Interval0XarchiveHip3BuilderPerpsCandlesApi._1H,
         cursor: str | None = None,
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi, GetRhLighterCandlesErrorBody]:
+    ) -> ApiResult[ApiResponseCandleArray, GetRhLighterCandlesErrorBody]:
         """Get Lighter on Robinhood Chain OHLCV candles derived from canonical trades, from June 26, 2026. Supports
         intervals from 1 minute to 1 week. Until candles are enabled for this deployment the route answers with an error
         instead of empty data.
@@ -334,13 +332,13 @@ class AsyncLighterOnRobinhoodChainCandlesWithRawResponse(SecuredRawResponse[Asyn
             query_params=[
                 param[TimeInput | TimeInputDict | None]("start", start),
                 param[TimeInput | TimeInputDict | None]("end", end),
-                param[Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr | None]("interval", interval),
+                param[Interval0XarchiveHip3BuilderPerpsCandlesApiOrStr | None]("interval", interval),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi],
+            decoder=async_json_decoder[ApiResponseCandleArray],
             error_mapper=get_rh_lighter_candles_error_mapper,
             request_options=request_options,
         )

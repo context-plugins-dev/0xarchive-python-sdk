@@ -4,14 +4,14 @@ from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, RFC3339DateTime, SdkBaseModel
 from .data_type_status import DataTypeStatus, DataTypeStatusDict
-from .enums.status_status_response import StatusStatusResponseOrStr
+from .enums.status import StatusOrStr
 from .exchange_status import ExchangeStatus, ExchangeStatusDict
 
 
 class StatusResponse(SdkBaseModel):
     """Overall system status"""
 
-    status: Optional[StatusStatusResponseOrStr] = UNSET
+    status: Optional[StatusOrStr] = UNSET
     """Overall system status"""
 
     updated_at: Optional[RFC3339DateTime] = UNSET
@@ -28,7 +28,7 @@ class StatusResponse(SdkBaseModel):
 
 
 class StatusResponseDict(TypedDict):
-    status: NotRequired[StatusStatusResponseOrStr]
+    status: NotRequired[StatusOrStr]
     updated_at: NotRequired[RFC3339DateTime]
     exchanges: NotRequired[dict[str, ExchangeStatusDict]]
     data_types: NotRequired[dict[str, DataTypeStatusDict]]

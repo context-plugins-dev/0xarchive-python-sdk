@@ -5,9 +5,9 @@ from typing import Any
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, SdkBaseModel
-from .unions.venue0_x_archive_webhooks_previews_api import (
-    Venue0XArchiveWebhooksPreviewsApi,
-    Venue0XArchiveWebhooksPreviewsApiDict,
+from .unions.venue0_xarchive_webhooks_previews_api import (
+    Venue0XarchiveWebhooksPreviewsApi,
+    Venue0XarchiveWebhooksPreviewsApiDict,
 )
 from .webhook_subscription_condition import WebhookSubscriptionCondition, WebhookSubscriptionConditionDict
 
@@ -18,7 +18,7 @@ class WebhookSubscriptionConfig(SdkBaseModel):
     config is the normalised form: venues and addresses lowercased, declared parameters filled in at their defaults, and
     operators written in their canonical spelling."""
 
-    venue: Optional[Venue0XArchiveWebhooksPreviewsApi] = UNSET
+    venue: Optional[Venue0XarchiveWebhooksPreviewsApi] = UNSET
     """Venue or venues to match, from the event type's ``venues`` list. Accepts a single string, a pipe separated string
     or a list. Omit to match every covered venue."""
 
@@ -42,7 +42,7 @@ class WebhookSubscriptionConfig(SdkBaseModel):
 
 
 class WebhookSubscriptionConfigDict(TypedDict):
-    venue: NotRequired[Venue0XArchiveWebhooksPreviewsApiDict]
+    venue: NotRequired[Venue0XarchiveWebhooksPreviewsApiDict]
     symbols: NotRequired[list[str]]
     addresses: NotRequired[list[str]]
     params: NotRequired[dict[str, Any]]

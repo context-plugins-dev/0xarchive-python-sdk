@@ -24,6 +24,8 @@ from ..errors.get_hip3_funding_history_error import (
 from ..models.api_response_funding_rate import ApiResponseFundingRate
 from ..models.api_response_funding_rate_array import ApiResponseFundingRateArray
 from ..models.enums.interval import IntervalOrStr
+from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
+from ..models.unions.time_input import TimeInput, TimeInputDict
 from ..server.server import Server
 
 
@@ -32,13 +34,34 @@ class Hip3BuilderPerpsFunding:
         self._with_raw_response = Hip3BuilderPerpsFundingWithRawResponse(client, server, auth)
 
     def get_current_hip3_funding(
-        self, symbol: str, *, request_options: RequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResponseFundingRate:
         """Get the latest funding rate for a HIP-3 Builder Perps coin. Availability is symbol-specific; inspect
         ``/v1/symbols`` ``coverage_by_type.funding`` before relying on the route.
 
         Args:
             symbol: Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -46,19 +69,28 @@ class Hip3BuilderPerpsFunding:
             Current funding rate
 
         Raises:
-            ApiError: Invalid request Authentication required Resource not found Rate limit exceeded ``error`` is
-                ``Error | RawError``."""
-        return unwrap(self._with_raw_response.get_current_hip3_funding(symbol, request_options=request_options))
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. Not found. ``not_found``:
+                the resource id is unknown. ``unsupported_for_venue``: the venue does not offer this datatype
+                (``available_on`` names where it is served). ``route_not_found``: no route matches the path. Rate limit,
+                concurrency limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse |
+                RawError``."""
+        return unwrap(
+            self._with_raw_response.get_current_hip3_funding(
+                symbol, x_archive_version0=x_archive_version0, request_options=request_options
+            ),
+        )
 
     def get_hip3_funding_history(
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
-        cursor: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
         limit: int | None = 100,
         interval: IntervalOrStr | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResponseFundingRateArray:
         """Get historical funding rates for a HIP-3 Builder Perps coin. Coverage is symbol-specific; inspect
@@ -66,11 +98,31 @@ class Hip3BuilderPerpsFunding:
 
         Args:
             symbol: Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive.
-            start: Start timestamp in Unix milliseconds. Defaults to 24h ago.
-            end: End timestamp in Unix milliseconds. Defaults to now.
-            cursor: Cursor for pagination
+            start: Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 100, max: 1000)
             interval: Aggregation interval. When omitted, returns raw ~10 sec updates.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -78,7 +130,10 @@ class Hip3BuilderPerpsFunding:
             Funding rate history
 
         Raises:
-            ApiError: Invalid request Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
         return unwrap(
             self._with_raw_response.get_hip3_funding_history(
                 symbol,
@@ -87,6 +142,7 @@ class Hip3BuilderPerpsFunding:
                 cursor=cursor,
                 limit=limit,
                 interval=interval,
+                x_archive_version0=x_archive_version0,
                 request_options=request_options,
             ),
         )
@@ -101,13 +157,34 @@ class AsyncHip3BuilderPerpsFunding:
         self._with_raw_response = AsyncHip3BuilderPerpsFundingWithRawResponse(client, server, auth)
 
     async def get_current_hip3_funding(
-        self, symbol: str, *, request_options: AsyncRequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResponseFundingRate:
         """Get the latest funding rate for a HIP-3 Builder Perps coin. Availability is symbol-specific; inspect
         ``/v1/symbols`` ``coverage_by_type.funding`` before relying on the route.
 
         Args:
             symbol: Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -115,19 +192,28 @@ class AsyncHip3BuilderPerpsFunding:
             Current funding rate
 
         Raises:
-            ApiError: Invalid request Authentication required Resource not found Rate limit exceeded ``error`` is
-                ``Error | RawError``."""
-        return unwrap(await self._with_raw_response.get_current_hip3_funding(symbol, request_options=request_options))
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. Not found. ``not_found``:
+                the resource id is unknown. ``unsupported_for_venue``: the venue does not offer this datatype
+                (``available_on`` names where it is served). ``route_not_found``: no route matches the path. Rate limit,
+                concurrency limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse |
+                RawError``."""
+        return unwrap(
+            await self._with_raw_response.get_current_hip3_funding(
+                symbol, x_archive_version0=x_archive_version0, request_options=request_options
+            ),
+        )
 
     async def get_hip3_funding_history(
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
-        cursor: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
         limit: int | None = 100,
         interval: IntervalOrStr | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResponseFundingRateArray:
         """Get historical funding rates for a HIP-3 Builder Perps coin. Coverage is symbol-specific; inspect
@@ -135,11 +221,31 @@ class AsyncHip3BuilderPerpsFunding:
 
         Args:
             symbol: Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive.
-            start: Start timestamp in Unix milliseconds. Defaults to 24h ago.
-            end: End timestamp in Unix milliseconds. Defaults to now.
-            cursor: Cursor for pagination
+            start: Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 100, max: 1000)
             interval: Aggregation interval. When omitted, returns raw ~10 sec updates.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -147,7 +253,10 @@ class AsyncHip3BuilderPerpsFunding:
             Funding rate history
 
         Raises:
-            ApiError: Invalid request Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. The request is outside the
+                plan's history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency
+                limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
         return unwrap(
             await self._with_raw_response.get_hip3_funding_history(
                 symbol,
@@ -156,6 +265,7 @@ class AsyncHip3BuilderPerpsFunding:
                 cursor=cursor,
                 limit=limit,
                 interval=interval,
+                x_archive_version0=x_archive_version0,
                 request_options=request_options,
             ),
         )
@@ -167,13 +277,34 @@ class AsyncHip3BuilderPerpsFunding:
 
 class Hip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[RawClient, Server, AuthSchemes]):
     def get_current_hip3_funding(
-        self, symbol: str, *, request_options: RequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseFundingRate, GetCurrentHip3FundingErrorBody]:
         """Get the latest funding rate for a HIP-3 Builder Perps coin. Availability is symbol-specific; inspect
         ``/v1/symbols`` ``coverage_by_type.funding`` before relying on the route.
 
         Args:
             symbol: Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -183,6 +314,7 @@ class Hip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[RawClient, Serve
             http_method="GET",
             url_template=self._server.default("/v1/hyperliquid/hip3/funding/{symbol}/current"),
             path_params=[param[str]("symbol", symbol)],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[ApiResponseFundingRate],
             error_mapper=get_current_hip3_funding_error_mapper,
@@ -193,11 +325,12 @@ class Hip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[RawClient, Serve
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
-        cursor: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
         limit: int | None = 100,
         interval: IntervalOrStr | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseFundingRateArray, GetHip3FundingHistoryErrorBody]:
         """Get historical funding rates for a HIP-3 Builder Perps coin. Coverage is symbol-specific; inspect
@@ -205,11 +338,31 @@ class Hip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[RawClient, Serve
 
         Args:
             symbol: Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive.
-            start: Start timestamp in Unix milliseconds. Defaults to 24h ago.
-            end: End timestamp in Unix milliseconds. Defaults to now.
-            cursor: Cursor for pagination
+            start: Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 100, max: 1000)
             interval: Aggregation interval. When omitted, returns raw ~10 sec updates.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -220,12 +373,13 @@ class Hip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[RawClient, Serve
             url_template=self._server.default("/v1/hyperliquid/hip3/funding/{symbol}"),
             path_params=[param[str]("symbol", symbol)],
             query_params=[
-                param[int | None]("start", start),
-                param[int | None]("end", end),
-                param[int | None]("cursor", cursor),
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
+                param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
                 param[IntervalOrStr | None]("interval", interval),
             ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[ApiResponseFundingRateArray],
             error_mapper=get_hip3_funding_history_error_mapper,
@@ -235,13 +389,34 @@ class Hip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[RawClient, Serve
 
 class AsyncHip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[AsyncRawClient, Server, AsyncAuthSchemes]):
     async def get_current_hip3_funding(
-        self, symbol: str, *, request_options: AsyncRequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseFundingRate, GetCurrentHip3FundingErrorBody]:
         """Get the latest funding rate for a HIP-3 Builder Perps coin. Availability is symbol-specific; inspect
         ``/v1/symbols`` ``coverage_by_type.funding`` before relying on the route.
 
         Args:
             symbol: Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -251,6 +426,7 @@ class AsyncHip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[AsyncRawCli
             http_method="GET",
             url_template=self._server.default("/v1/hyperliquid/hip3/funding/{symbol}/current"),
             path_params=[param[str]("symbol", symbol)],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[ApiResponseFundingRate],
             error_mapper=get_current_hip3_funding_error_mapper,
@@ -261,11 +437,12 @@ class AsyncHip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[AsyncRawCli
         self,
         symbol: str,
         *,
-        start: int | None = None,
-        end: int | None = None,
-        cursor: int | None = None,
+        start: TimeInput | TimeInputDict | None = None,
+        end: TimeInput | TimeInputDict | None = None,
+        cursor: str | None = None,
         limit: int | None = 100,
         interval: IntervalOrStr | None = None,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseFundingRateArray, GetHip3FundingHistoryErrorBody]:
         """Get historical funding rates for a HIP-3 Builder Perps coin. Coverage is symbol-specific; inspect
@@ -273,11 +450,31 @@ class AsyncHip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[AsyncRawCli
 
         Args:
             symbol: Trading pair symbol (e.g., km:US500, xyz:XYZ100). HIP-3 symbols are case-sensitive.
-            start: Start timestamp in Unix milliseconds. Defaults to 24h ago.
-            end: End timestamp in Unix milliseconds. Defaults to now.
-            cursor: Cursor for pagination
+            start: Start timestamp. Defaults to 24h ago. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            end: End timestamp. Defaults to now. Accepts Unix milliseconds or an RFC 3339 UTC string such as
+                ``2026-01-01T00:00:00Z``.
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page.
             limit: Maximum number of results (default: 100, max: 1000)
             interval: Aggregation interval. When omitted, returns raw ~10 sec updates.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -288,12 +485,13 @@ class AsyncHip3BuilderPerpsFundingWithRawResponse(SecuredRawResponse[AsyncRawCli
             url_template=self._server.default("/v1/hyperliquid/hip3/funding/{symbol}"),
             path_params=[param[str]("symbol", symbol)],
             query_params=[
-                param[int | None]("start", start),
-                param[int | None]("end", end),
-                param[int | None]("cursor", cursor),
+                param[TimeInput | TimeInputDict | None]("start", start),
+                param[TimeInput | TimeInputDict | None]("end", end),
+                param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
                 param[IntervalOrStr | None]("interval", interval),
             ],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[ApiResponseFundingRateArray],
             error_mapper=get_hip3_funding_history_error_mapper,

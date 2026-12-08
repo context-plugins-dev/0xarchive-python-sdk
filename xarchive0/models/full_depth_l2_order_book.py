@@ -7,14 +7,18 @@ from .price_level import PriceLevel, PriceLevelDict
 
 
 class FullDepthL2OrderBook(SdkBaseModel):
+    """0xArchive full-depth aggregated L2 order book snapshot derived from L4 data"""
+
     symbol: str
     """Trading pair symbol"""
 
     coin: str
     """Trading pair symbol (deprecated, use symbol instead)"""
 
-    timestamp: RFC3339DateTime
-    """Snapshot timestamp (UTC)"""
+    timestamp: RFC3339DateTime | None
+    """Time of the book (UTC, RFC 3339): the block time of the last block applied to it. The latest book, read without
+    ``timestamp``, is ``null`` while that block time is not known. Checkpoints read with ``timestamp`` or from
+    ``/l2/history`` that were stored before the 2026-11-14 release can carry the time they were written instead."""
 
     bids: list[PriceLevel]
     """Bid price levels (best bid first)"""
@@ -47,7 +51,7 @@ class FullDepthL2OrderBook(SdkBaseModel):
 class FullDepthL2OrderBookDict(TypedDict):
     symbol: str
     coin: str
-    timestamp: RFC3339DateTime
+    timestamp: RFC3339DateTime | None
     bids: list[PriceLevelDict]
     asks: list[PriceLevelDict]
     mid_price: NotRequired[str]

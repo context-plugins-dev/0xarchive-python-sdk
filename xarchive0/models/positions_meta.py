@@ -33,7 +33,7 @@ class PositionsMeta(SdkBaseModel):
 
     source: Optional[SourceOrStr] = UNSET
     """How the rows were produced: ``snapshot`` (live or hourly snapshot), ``reconstructed`` (as-of state between
-    snapshots), or ``changes`` (change log)."""
+    snapshots), or ``changes`` (change log), or ``funding`` (wallet funding payments)."""
 
     quality: Optional[str] = UNSET
     """Completeness of the snapshot the response was read from: ``complete``, ``partial``, or ``degraded``. Rows carry

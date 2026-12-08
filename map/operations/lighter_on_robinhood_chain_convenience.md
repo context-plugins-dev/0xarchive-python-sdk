@@ -13,15 +13,15 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 - **Signature**: `def get_rh_lighter_freshness(symbol: str, *, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `x_archive_version0` — header `0xArchive-Version`
-- **Returns (parsed)**: `ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi`
-- **Returns (raw)**: `ApiResult[ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi, GetRhLighterFreshnessErrorBody]`
+- **Returns (parsed)**: `ApiResponseCoinFreshness`
+- **Returns (raw)**: `ApiResult[ApiResponseCoinFreshness, GetRhLighterFreshnessErrorBody]`
 - **Error**: `GetRhLighterFreshnessErrorBody` — **Case A (typed)**
 - **Error arms**: `ErrorResponse` [400, 401, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
-| `ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi` | `xarchive0/models/api_response_coin_freshness0_x_archive_lighter_on_robinhood_chain_convenience_api.py` |
+| `ApiResponseCoinFreshness` | `xarchive0/models/api_response_coin_freshness.py` |
 | `GetRhLighterFreshnessErrorBody` | `xarchive0/errors/get_rh_lighter_freshness_error.py` |
 | `ErrorResponse` | `xarchive0/models/error_response.py` |
 
@@ -29,11 +29,11 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/rh-lighter/prices/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_rh_lighter_price_history(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_rh_lighter_price_history(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, interval: IntervalOrStr | None = None, limit: int | None = 100, cursor: str | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `start` — query · `end` — query · `interval` — query · `limit` — query · `cursor` — query · `x_archive_version0` — header `0xArchive-Version`
-- **Returns (parsed)**: `ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi`
-- **Returns (raw)**: `ApiResult[ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi, GetRhLighterPriceHistoryErrorBody]`
+- **Returns (parsed)**: `ApiResponsePriceSnapshotArray`
+- **Returns (raw)**: `ApiResult[ApiResponsePriceSnapshotArray, GetRhLighterPriceHistoryErrorBody]`
 - **Error**: `GetRhLighterPriceHistoryErrorBody` — **Case A (typed)**
 - **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
@@ -41,9 +41,9 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 | --- | --- |
 | `TimeInput` | `xarchive0/models/unions/time_input.py` |
 | `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
-| `Interval0XArchiveHyperliquidBreadthApiOrStr` | `xarchive0/models/enums/interval0_x_archive_hyperliquid_breadth_api.py` |
+| `IntervalOrStr` | `xarchive0/models/enums/interval.py` |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
-| `ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi` | `xarchive0/models/api_response_price_snapshot_array0_x_archive_lighter_on_robinhood_chain_convenience_api.py` |
+| `ApiResponsePriceSnapshotArray` | `xarchive0/models/api_response_price_snapshot_array.py` |
 | `GetRhLighterPriceHistoryErrorBody` | `xarchive0/errors/get_rh_lighter_price_history_error.py` |
 | `ErrorResponse` | `xarchive0/models/error_response.py` |
 
@@ -54,15 +54,15 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 - **Signature**: `def get_rh_lighter_summary(symbol: str, *, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `x_archive_version0` — header `0xArchive-Version`
-- **Returns (parsed)**: `ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi`
-- **Returns (raw)**: `ApiResult[ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi, GetRhLighterSummaryErrorBody]`
+- **Returns (parsed)**: `ApiResponseCoinSummary`
+- **Returns (raw)**: `ApiResult[ApiResponseCoinSummary, GetRhLighterSummaryErrorBody]`
 - **Error**: `GetRhLighterSummaryErrorBody` — **Case A (typed)**
 - **Error arms**: `ErrorResponse` [400, 401, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
-| `ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi` | `xarchive0/models/api_response_coin_summary0_x_archive_lighter_on_robinhood_chain_convenience_api.py` |
+| `ApiResponseCoinSummary` | `xarchive0/models/api_response_coin_summary.py` |
 | `GetRhLighterSummaryErrorBody` | `xarchive0/errors/get_rh_lighter_summary_error.py` |
 | `ErrorResponse` | `xarchive0/models/error_response.py` |
 

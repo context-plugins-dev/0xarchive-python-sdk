@@ -10,33 +10,36 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/hyperliquid/hip3/instruments/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_hip3_instrument(symbol: str, *, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_hip3_instrument(symbol: str, *, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path
+- **Params**: `symbol` — path · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseHip3Instrument`
 - **Returns (raw)**: `ApiResult[ApiResponseHip3Instrument, GetHip3InstrumentErrorBody]`
 - **Error**: `GetHip3InstrumentErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 404, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 404, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseHip3Instrument` | `xarchive0/models/api_response_hip3_instrument.py` |
 | `GetHip3InstrumentErrorBody` | `xarchive0/errors/get_hip3_instrument_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 
 ### client.hip3_builder_perps_instruments.list_hip3_instruments
 
 - **Route**: `GET /v1/hyperliquid/hip3/instruments`
 - **Auth**: `api_key_auth`
-- **Signature**: `def list_hip3_instruments(*, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def list_hip3_instruments(*, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Params**: `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseHip3InstrumentArray`
 - **Returns (raw)**: `ApiResult[ApiResponseHip3InstrumentArray, ListHip3InstrumentsErrorBody]`
 - **Error**: `ListHip3InstrumentsErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [401, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseHip3InstrumentArray` | `xarchive0/models/api_response_hip3_instrument_array.py` |
 | `ListHip3InstrumentsErrorBody` | `xarchive0/errors/list_hip3_instruments_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 

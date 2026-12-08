@@ -10,17 +10,21 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/hyperliquid/trades/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_hyperliquid_trades(symbol: str, *, start: int | None = None, end: int | None = None, cursor: str | None = None, limit: int | None = 100, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_hyperliquid_trades(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, side: SideGetHyperliquidTradesOrStr | None = None, cursor: str | None = None, limit: int | None = 100, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query
+- **Params**: `symbol` — path · `start` — query · `end` — query · `side` — query · `cursor` — query · `limit` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseTradeArray`
 - **Returns (raw)**: `ApiResult[ApiResponseTradeArray, GetHyperliquidTradesErrorBody]`
 - **Error**: `GetHyperliquidTradesErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `SideGetHyperliquidTradesOrStr` | `xarchive0/models/enums/side_get_hyperliquid_trades.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseTradeArray` | `xarchive0/models/api_response_trade_array.py` |
 | `GetHyperliquidTradesErrorBody` | `xarchive0/errors/get_hyperliquid_trades_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 

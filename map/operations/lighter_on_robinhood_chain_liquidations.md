@@ -10,7 +10,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/rh-lighter/liquidations/{symbol}/volume`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_rh_lighter_liquidation_volume(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, limit: int | None = 100, interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = Interval0XArchiveHyperliquidBreadthApi._1H, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_rh_lighter_liquidation_volume(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, limit: int | None = 100, interval: IntervalOrStr | None = Interval._1H, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `interval` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseLighterLiquidationVolumeArray`
@@ -22,7 +22,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 | --- | --- |
 | `TimeInput` | `xarchive0/models/unions/time_input.py` |
 | `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
-| `Interval0XArchiveHyperliquidBreadthApiOrStr` | `xarchive0/models/enums/interval0_x_archive_hyperliquid_breadth_api.py` |
+| `IntervalOrStr` | `xarchive0/models/enums/interval.py` |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseLighterLiquidationVolumeArray` | `xarchive0/models/api_response_lighter_liquidation_volume_array.py` |
 | `GetRhLighterLiquidationVolumeErrorBody` | `xarchive0/errors/get_rh_lighter_liquidation_volume_error.py` |
@@ -35,8 +35,8 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 - **Signature**: `def get_rh_lighter_liquidations(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, limit: int | None = 100, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `x_archive_version0` — header `0xArchive-Version`
-- **Returns (parsed)**: `ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi`
-- **Returns (raw)**: `ApiResult[ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi, GetRhLighterLiquidationsErrorBody]`
+- **Returns (parsed)**: `ApiResponseLighterLiquidationArray`
+- **Returns (raw)**: `ApiResult[ApiResponseLighterLiquidationArray, GetRhLighterLiquidationsErrorBody]`
 - **Error**: `GetRhLighterLiquidationsErrorBody` — **Case A (typed)**
 - **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
@@ -45,7 +45,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 | `TimeInput` | `xarchive0/models/unions/time_input.py` |
 | `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
-| `ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi` | `xarchive0/models/api_response_lighter_liquidation_array0_x_archive_lighter_on_robinhood_chain_liquidations_api.py` |
+| `ApiResponseLighterLiquidationArray` | `xarchive0/models/api_response_lighter_liquidation_array.py` |
 | `GetRhLighterLiquidationsErrorBody` | `xarchive0/errors/get_rh_lighter_liquidations_error.py` |
 | `ErrorResponse` | `xarchive0/models/error_response.py` |
 

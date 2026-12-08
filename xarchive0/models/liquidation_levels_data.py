@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, SdkBaseModel
-from .enums.source0_x_archive_hip3_liquidations_api import Source0XArchiveHip3LiquidationsApiOrStr
+from .enums.source0_xarchive_hip3_liquidations_api import Source0XarchiveHip3LiquidationsApiOrStr
 from .liquidation_level_bucket import LiquidationLevelBucket, LiquidationLevelBucketDict
 
 
@@ -16,7 +16,12 @@ class LiquidationLevelsData(SdkBaseModel):
     """Mark price at the snapshot, center of the requested range."""
 
     snapshot_ts: str
-    """UTC snapshot time the levels reflect. Treat snapshots older than 2 hours as stale."""
+    """UTC snapshot time the levels reflect. Treat snapshots older than 2 hours as stale. By default a UTC string in
+    ``YYYY-MM-DD HH:MM:SS.mmm`` form. With ``0xArchive-Version: 2026-10-01`` an RFC 3339 UTC string with millisecond
+    precision, and ``snapshot_ts_ms`` carries the instant as Unix milliseconds."""
+
+    snapshot_ts_ms: Optional[int] = UNSET
+    """With ``0xArchive-Version: 2026-10-01`` only: ``snapshot_ts`` as Unix milliseconds."""
 
     block_number: int
     """Hyperliquid block height the snapshot reflects."""
@@ -31,7 +36,7 @@ class LiquidationLevelsData(SdkBaseModel):
     """Notional reported in totals but computed approximately or not assigned to a returned bucket. For HIP-3,
     cross-margined exposure is reported here and excluded from buckets."""
 
-    source: Source0XArchiveHip3LiquidationsApiOrStr
+    source: Source0XarchiveHip3LiquidationsApiOrStr
     """Snapshot storage form used to answer the request. raw means query-time bins over stored fine-grained levels;
     histogram means proportional re-binning of a retained base histogram."""
 
@@ -44,10 +49,11 @@ class LiquidationLevelsData(SdkBaseModel):
 class LiquidationLevelsDataDict(TypedDict):
     mid_price: float
     snapshot_ts: str
+    snapshot_ts_ms: NotRequired[int]
     block_number: int
     total_long: float
     total_short: float
     flagged_notional: float
-    source: Source0XArchiveHip3LiquidationsApiOrStr
+    source: Source0XarchiveHip3LiquidationsApiOrStr
     source_bin_width: NotRequired[float]
     levels: list[LiquidationLevelBucketDict]

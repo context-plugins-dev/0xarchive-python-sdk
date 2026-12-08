@@ -6,10 +6,11 @@ from ..core import SdkBaseModel
 
 
 class BreadthCounts(SdkBaseModel):
-    """Auditable counts behind an aggregate HIP-3 breadth snapshot."""
+    """Auditable counts behind an aggregate Hyperliquid core perpetual or HIP-3 breadth snapshot."""
 
     candidates: int
-    """Candidate instruments considered for the snapshot."""
+    """Cumulative candidate instruments considered at this calculation cutoff. This is not a fixed inventory, and
+    candidate counts are not guaranteed to be monotonic across historical snapshots."""
 
     eligible: int
     """Eligible instruments included in the headline percentage."""
@@ -27,7 +28,9 @@ class BreadthCounts(SdkBaseModel):
     """Candidates excluded because the current UTC session has no qualifying volume."""
 
     excluded_stale_price: int
-    """Candidates excluded because their price was stale."""
+    """Candidates with session volume excluded because their most recent completed 1-minute candle close was older than
+    the 5-minute freshness threshold at the calculation cutoff. Candidates without session volume are counted only in
+    excluded_no_session_volume."""
 
 
 class BreadthCountsDict(TypedDict):

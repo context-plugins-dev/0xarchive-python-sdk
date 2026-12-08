@@ -10,11 +10,11 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/rh-lighter/candles/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_rh_lighter_candles(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, interval: Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr | None = Interval0XArchiveHip3BuilderPerpsCandlesApi._1H, cursor: str | None = None, limit: int | None = 100, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_rh_lighter_candles(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, interval: Interval0XarchiveHip3BuilderPerpsCandlesApiOrStr | None = Interval0XarchiveHip3BuilderPerpsCandlesApi._1H, cursor: str | None = None, limit: int | None = 100, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `start` — query · `end` — query · `interval` — query · `cursor` — query · `limit` — query · `x_archive_version0` — header `0xArchive-Version`
-- **Returns (parsed)**: `ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi`
-- **Returns (raw)**: `ApiResult[ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi, GetRhLighterCandlesErrorBody]`
+- **Returns (parsed)**: `ApiResponseCandleArray`
+- **Returns (raw)**: `ApiResult[ApiResponseCandleArray, GetRhLighterCandlesErrorBody]`
 - **Error**: `GetRhLighterCandlesErrorBody` — **Case A (typed)**
 - **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
@@ -22,9 +22,9 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 | --- | --- |
 | `TimeInput` | `xarchive0/models/unions/time_input.py` |
 | `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
-| `Interval0XArchiveHip3BuilderPerpsCandlesApiOrStr` | `xarchive0/models/enums/interval0_x_archive_hip3_builder_perps_candles_api.py` |
+| `Interval0XarchiveHip3BuilderPerpsCandlesApiOrStr` | `xarchive0/models/enums/interval0_xarchive_hip3_builder_perps_candles_api.py` |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
-| `ApiResponseCandleArray0XArchiveLighterOnRobinhoodChainCandlesApi` | `xarchive0/models/api_response_candle_array0_x_archive_lighter_on_robinhood_chain_candles_api.py` |
+| `ApiResponseCandleArray` | `xarchive0/models/api_response_candle_array.py` |
 | `GetRhLighterCandlesErrorBody` | `xarchive0/errors/get_rh_lighter_candles_error.py` |
 | `ErrorResponse` | `xarchive0/models/error_response.py` |
 

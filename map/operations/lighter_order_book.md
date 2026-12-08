@@ -10,36 +10,42 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/lighter/orderbook/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_lighter_orderbook(symbol: str, *, timestamp: int | None = None, depth: int | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_lighter_orderbook(symbol: str, *, timestamp: TimeInput | TimeInputDict | None = None, depth: int | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `timestamp` — query · `depth` — query
+- **Params**: `symbol` — path · `timestamp` — query · `depth` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseOrderBook`
 - **Returns (raw)**: `ApiResult[ApiResponseOrderBook, GetLighterOrderbookErrorBody]`
 - **Error**: `GetLighterOrderbookErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 404, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 403, 404, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseOrderBook` | `xarchive0/models/api_response_order_book.py` |
 | `GetLighterOrderbookErrorBody` | `xarchive0/errors/get_lighter_orderbook_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 
 ### client.lighter_order_book.get_lighter_orderbook_history
 
 - **Route**: `GET /v1/lighter/orderbook/{symbol}/history`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_lighter_orderbook_history(symbol: str, *, start: int | None = None, end: int | None = None, cursor: int | None = None, limit: int | None = 100, depth: int | None = None, granularity: Granularity0XArchiveLighterL3OrderBookApiOrStr | None = Granularity0XArchiveLighterL3OrderBookApi.CHECKPOINT, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_lighter_orderbook_history(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, cursor_seq: int | None = None, limit: int | None = 100, depth: int | None = None, granularity: Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr | None = Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.CHECKPOINT, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `depth` — query · `granularity` — query
+- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `cursor_seq` — query · `limit` — query · `depth` — query · `granularity` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseOrderBookArray`
 - **Returns (raw)**: `ApiResult[ApiResponseOrderBookArray, GetLighterOrderbookHistoryErrorBody]`
 - **Error**: `GetLighterOrderbookHistoryErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
-| `Granularity0XArchiveLighterL3OrderBookApiOrStr` | `xarchive0/models/enums/granularity0_x_archive_lighter_l3_order_book_api.py` |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
+| `Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr` | `xarchive0/models/enums/granularity0_xarchive_lighter_on_robinhood_chain_order_book_api.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseOrderBookArray` | `xarchive0/models/api_response_order_book_array.py` |
 | `GetLighterOrderbookHistoryErrorBody` | `xarchive0/errors/get_lighter_orderbook_history_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 

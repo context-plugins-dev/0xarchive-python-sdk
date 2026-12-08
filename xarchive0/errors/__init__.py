@@ -30,6 +30,11 @@ from .estimate_webhook_subscription_error import (
     EstimateWebhookSubscriptionErrorBody,
     estimate_webhook_subscription_error_mapper,
 )
+from .get_breadth_above_ma_current_error import (
+    GetBreadthAboveMaCurrentErrorBody,
+    get_breadth_above_ma_current_error_mapper,
+)
+from .get_breadth_above_ma_error import GetBreadthAboveMaErrorBody, get_breadth_above_ma_error_mapper
 from .get_breadth_above_vwap_current_error import (
     GetBreadthAboveVwapCurrentErrorBody,
     get_breadth_above_vwap_current_error_mapper,
@@ -75,6 +80,11 @@ from .get_data_quality_status_error import GetDataQualityStatusErrorBody, get_da
 from .get_exchange_coverage_error import GetExchangeCoverageErrorBody, get_exchange_coverage_error_mapper
 from .get_funding_history_error import GetFundingHistoryErrorBody, get_funding_history_error_mapper
 from .get_hip3_all_positions_error import GetHip3AllPositionsErrorBody, get_hip3_all_positions_error_mapper
+from .get_hip3_breadth_above_ma_current_error import (
+    GetHip3BreadthAboveMaCurrentErrorBody,
+    get_hip3_breadth_above_ma_current_error_mapper,
+)
+from .get_hip3_breadth_above_ma_error import GetHip3BreadthAboveMaErrorBody, get_hip3_breadth_above_ma_error_mapper
 from .get_hip3_breadth_above_vwap_current_error import (
     GetHip3BreadthAboveVwapCurrentErrorBody,
     get_hip3_breadth_above_vwap_current_error_mapper,
@@ -144,11 +154,14 @@ from .get_hip3_trigger_levels_history_error import (
     GetHip3TriggerLevelsHistoryErrorBody,
     get_hip3_trigger_levels_history_error_mapper,
 )
+from .get_hip3_twap_error import GetHip3TwapErrorBody, get_hip3_twap_error_mapper
+from .get_hip3_user_twap_error import GetHip3UserTwapErrorBody, get_hip3_user_twap_error_mapper
 from .get_hip3_wallet_account_error import GetHip3WalletAccountErrorBody, get_hip3_wallet_account_error_mapper
 from .get_hip3_wallet_account_history_error import (
     GetHip3WalletAccountHistoryErrorBody,
     get_hip3_wallet_account_history_error_mapper,
 )
+from .get_hip3_wallet_funding_error import GetHip3WalletFundingErrorBody, get_hip3_wallet_funding_error_mapper
 from .get_hip3_wallet_position_changes_error import (
     GetHip3WalletPositionChangesErrorBody,
     get_hip3_wallet_position_changes_error_mapper,
@@ -158,6 +171,7 @@ from .get_hip3_wallet_positions_history_error import (
     GetHip3WalletPositionsHistoryErrorBody,
     get_hip3_wallet_positions_history_error_mapper,
 )
+from .get_hip3_wallet_profile_error import GetHip3WalletProfileErrorBody, get_hip3_wallet_profile_error_mapper
 from .get_hip4_candles_error import GetHip4CandlesErrorBody, get_hip4_candles_error_mapper
 from .get_hip4_freshness_error import GetHip4FreshnessErrorBody, get_hip4_freshness_error_mapper
 from .get_hip4_instrument_error import GetHip4InstrumentErrorBody, get_hip4_instrument_error_mapper
@@ -177,6 +191,8 @@ from .get_hip4_recent_trades_error import GetHip4RecentTradesErrorBody, get_hip4
 from .get_hip4_summary_error import GetHip4SummaryErrorBody, get_hip4_summary_error_mapper
 from .get_hip4_tpsl_error import GetHip4TpslErrorBody, get_hip4_tpsl_error_mapper
 from .get_hip4_trades_error import GetHip4TradesErrorBody, get_hip4_trades_error_mapper
+from .get_hip4_twap_error import GetHip4TwapErrorBody, get_hip4_twap_error_mapper
+from .get_hip4_user_twap_error import GetHip4UserTwapErrorBody, get_hip4_user_twap_error_mapper
 from .get_hyperliquid_all_positions_error import (
     GetHyperliquidAllPositionsErrorBody,
     get_hyperliquid_all_positions_error_mapper,
@@ -303,6 +319,8 @@ from .get_hyperliquid_trigger_levels_history_error import (
     GetHyperliquidTriggerLevelsHistoryErrorBody,
     get_hyperliquid_trigger_levels_history_error_mapper,
 )
+from .get_hyperliquid_twap_error import GetHyperliquidTwapErrorBody, get_hyperliquid_twap_error_mapper
+from .get_hyperliquid_user_twap_error import GetHyperliquidUserTwapErrorBody, get_hyperliquid_user_twap_error_mapper
 from .get_hyperliquid_wallet_account_error import (
     GetHyperliquidWalletAccountErrorBody,
     get_hyperliquid_wallet_account_error_mapper,
@@ -310,6 +328,10 @@ from .get_hyperliquid_wallet_account_error import (
 from .get_hyperliquid_wallet_account_history_error import (
     GetHyperliquidWalletAccountHistoryErrorBody,
     get_hyperliquid_wallet_account_history_error_mapper,
+)
+from .get_hyperliquid_wallet_funding_error import (
+    GetHyperliquidWalletFundingErrorBody,
+    get_hyperliquid_wallet_funding_error_mapper,
 )
 from .get_hyperliquid_wallet_position_changes_error import (
     GetHyperliquidWalletPositionChangesErrorBody,
@@ -322,6 +344,10 @@ from .get_hyperliquid_wallet_positions_error import (
 from .get_hyperliquid_wallet_positions_history_error import (
     GetHyperliquidWalletPositionsHistoryErrorBody,
     get_hyperliquid_wallet_positions_history_error_mapper,
+)
+from .get_hyperliquid_wallet_profile_error import (
+    GetHyperliquidWalletProfileErrorBody,
+    get_hyperliquid_wallet_profile_error_mapper,
 )
 from .get_incident_error import GetIncidentErrorBody, get_incident_error_mapper
 from .get_instrument_error import GetInstrumentErrorBody, get_instrument_error_mapper
@@ -386,7 +412,9 @@ from .get_lighter_trades_error import GetLighterTradesErrorBody, get_lighter_tra
 from .get_open_interest_error import GetOpenInterestErrorBody, get_open_interest_error_mapper
 from .get_orderbook_error import GetOrderbookErrorBody, get_orderbook_error_mapper
 from .get_orderbook_history_error import GetOrderbookHistoryErrorBody, get_orderbook_history_error_mapper
+from .get_positions_freshness_error import GetPositionsFreshnessErrorBody, get_positions_freshness_error_mapper
 from .get_public_coverage_status_error import GetPublicCoverageStatusErrorBody, get_public_coverage_status_error_mapper
+from .get_public_incident_error import GetPublicIncidentErrorBody, get_public_incident_error_mapper
 from .get_public_stats_error import GetPublicStatsErrorBody, get_public_stats_error_mapper
 from .get_rh_lighter_account_position_changes_error import (
     GetRhLighterAccountPositionChangesErrorBody,
@@ -461,6 +489,7 @@ from .get_symbol_coverage_error import GetSymbolCoverageErrorBody, get_symbol_co
 from .get_trades_cursor_error import GetTradesCursorErrorBody, get_trades_cursor_error_mapper
 from .get_trades_error import GetTradesErrorBody, get_trades_error_mapper
 from .get_webhook_limits_error import GetWebhookLimitsErrorBody, get_webhook_limits_error_mapper
+from .list_capabilities_error import ListCapabilitiesErrorBody, list_capabilities_error_mapper
 from .list_hip3_instruments_error import ListHip3InstrumentsErrorBody, list_hip3_instruments_error_mapper
 from .list_hip4_instruments_error import ListHip4InstrumentsErrorBody, list_hip4_instruments_error_mapper
 from .list_hip4_outcomes_error import ListHip4OutcomesErrorBody, list_hip4_outcomes_error_mapper
@@ -472,6 +501,7 @@ from .list_hyperliquid_instruments_error import (
 from .list_incidents_error import ListIncidentsErrorBody, list_incidents_error_mapper
 from .list_instruments_error import ListInstrumentsErrorBody, list_instruments_error_mapper
 from .list_lighter_instruments_error import ListLighterInstrumentsErrorBody, list_lighter_instruments_error_mapper
+from .list_public_incidents_error import ListPublicIncidentsErrorBody, list_public_incidents_error_mapper
 from .list_rh_lighter_instruments_error import (
     ListRhLighterInstrumentsErrorBody,
     list_rh_lighter_instruments_error_mapper,
@@ -522,6 +552,8 @@ __all__ = [
     "DryRunWebhookSubscriptionErrorBody",
     "EnableWebhookEndpointErrorBody",
     "EstimateWebhookSubscriptionErrorBody",
+    "GetBreadthAboveMaCurrentErrorBody",
+    "GetBreadthAboveMaErrorBody",
     "GetBreadthAboveVwapCurrentErrorBody",
     "GetBreadthAboveVwapErrorBody",
     "GetCurrentFundingErrorBody",
@@ -540,6 +572,8 @@ __all__ = [
     "GetExchangeCoverageErrorBody",
     "GetFundingHistoryErrorBody",
     "GetHip3AllPositionsErrorBody",
+    "GetHip3BreadthAboveMaCurrentErrorBody",
+    "GetHip3BreadthAboveMaErrorBody",
     "GetHip3BreadthAboveVwapCurrentErrorBody",
     "GetHip3BreadthAboveVwapErrorBody",
     "GetHip3CandlesErrorBody",
@@ -573,11 +607,15 @@ __all__ = [
     "GetHip3TradesErrorBody",
     "GetHip3TriggerLevelsErrorBody",
     "GetHip3TriggerLevelsHistoryErrorBody",
+    "GetHip3TwapErrorBody",
+    "GetHip3UserTwapErrorBody",
     "GetHip3WalletAccountErrorBody",
     "GetHip3WalletAccountHistoryErrorBody",
+    "GetHip3WalletFundingErrorBody",
     "GetHip3WalletPositionChangesErrorBody",
     "GetHip3WalletPositionsErrorBody",
     "GetHip3WalletPositionsHistoryErrorBody",
+    "GetHip3WalletProfileErrorBody",
     "GetHip4CandlesErrorBody",
     "GetHip4FreshnessErrorBody",
     "GetHip4InstrumentErrorBody",
@@ -597,6 +635,8 @@ __all__ = [
     "GetHip4SummaryErrorBody",
     "GetHip4TpslErrorBody",
     "GetHip4TradesErrorBody",
+    "GetHip4TwapErrorBody",
+    "GetHip4UserTwapErrorBody",
     "GetHyperliquidAllPositionsErrorBody",
     "GetHyperliquidCandlesErrorBody",
     "GetHyperliquidCvdErrorBody",
@@ -639,11 +679,15 @@ __all__ = [
     "GetHyperliquidTradesErrorBody",
     "GetHyperliquidTriggerLevelsErrorBody",
     "GetHyperliquidTriggerLevelsHistoryErrorBody",
+    "GetHyperliquidTwapErrorBody",
+    "GetHyperliquidUserTwapErrorBody",
     "GetHyperliquidWalletAccountErrorBody",
     "GetHyperliquidWalletAccountHistoryErrorBody",
+    "GetHyperliquidWalletFundingErrorBody",
     "GetHyperliquidWalletPositionChangesErrorBody",
     "GetHyperliquidWalletPositionsErrorBody",
     "GetHyperliquidWalletPositionsHistoryErrorBody",
+    "GetHyperliquidWalletProfileErrorBody",
     "GetIncidentErrorBody",
     "GetInstrumentErrorBody",
     "GetLatencyMetricsErrorBody",
@@ -674,7 +718,9 @@ __all__ = [
     "GetOpenInterestErrorBody",
     "GetOrderbookErrorBody",
     "GetOrderbookHistoryErrorBody",
+    "GetPositionsFreshnessErrorBody",
     "GetPublicCoverageStatusErrorBody",
+    "GetPublicIncidentErrorBody",
     "GetPublicStatsErrorBody",
     "GetRhLighterAccountPositionChangesErrorBody",
     "GetRhLighterAccountPositionsErrorBody",
@@ -704,6 +750,7 @@ __all__ = [
     "GetTradesCursorErrorBody",
     "GetTradesErrorBody",
     "GetWebhookLimitsErrorBody",
+    "ListCapabilitiesErrorBody",
     "ListHip3InstrumentsErrorBody",
     "ListHip4InstrumentsErrorBody",
     "ListHip4OutcomesErrorBody",
@@ -712,6 +759,7 @@ __all__ = [
     "ListIncidentsErrorBody",
     "ListInstrumentsErrorBody",
     "ListLighterInstrumentsErrorBody",
+    "ListPublicIncidentsErrorBody",
     "ListRhLighterInstrumentsErrorBody",
     "ListSymbolsErrorBody",
     "ListWebhookDeliveriesErrorBody",
@@ -742,6 +790,8 @@ __all__ = [
     "dry_run_webhook_subscription_error_mapper",
     "enable_webhook_endpoint_error_mapper",
     "estimate_webhook_subscription_error_mapper",
+    "get_breadth_above_ma_current_error_mapper",
+    "get_breadth_above_ma_error_mapper",
     "get_breadth_above_vwap_current_error_mapper",
     "get_breadth_above_vwap_error_mapper",
     "get_current_funding_error_mapper",
@@ -760,6 +810,8 @@ __all__ = [
     "get_exchange_coverage_error_mapper",
     "get_funding_history_error_mapper",
     "get_hip3_all_positions_error_mapper",
+    "get_hip3_breadth_above_ma_current_error_mapper",
+    "get_hip3_breadth_above_ma_error_mapper",
     "get_hip3_breadth_above_vwap_current_error_mapper",
     "get_hip3_breadth_above_vwap_error_mapper",
     "get_hip3_candles_error_mapper",
@@ -793,11 +845,15 @@ __all__ = [
     "get_hip3_trades_error_mapper",
     "get_hip3_trigger_levels_error_mapper",
     "get_hip3_trigger_levels_history_error_mapper",
+    "get_hip3_twap_error_mapper",
+    "get_hip3_user_twap_error_mapper",
     "get_hip3_wallet_account_error_mapper",
     "get_hip3_wallet_account_history_error_mapper",
+    "get_hip3_wallet_funding_error_mapper",
     "get_hip3_wallet_position_changes_error_mapper",
     "get_hip3_wallet_positions_error_mapper",
     "get_hip3_wallet_positions_history_error_mapper",
+    "get_hip3_wallet_profile_error_mapper",
     "get_hip4_candles_error_mapper",
     "get_hip4_freshness_error_mapper",
     "get_hip4_instrument_error_mapper",
@@ -817,6 +873,8 @@ __all__ = [
     "get_hip4_summary_error_mapper",
     "get_hip4_tpsl_error_mapper",
     "get_hip4_trades_error_mapper",
+    "get_hip4_twap_error_mapper",
+    "get_hip4_user_twap_error_mapper",
     "get_hyperliquid_all_positions_error_mapper",
     "get_hyperliquid_candles_error_mapper",
     "get_hyperliquid_cvd_error_mapper",
@@ -859,11 +917,15 @@ __all__ = [
     "get_hyperliquid_trades_error_mapper",
     "get_hyperliquid_trigger_levels_error_mapper",
     "get_hyperliquid_trigger_levels_history_error_mapper",
+    "get_hyperliquid_twap_error_mapper",
+    "get_hyperliquid_user_twap_error_mapper",
     "get_hyperliquid_wallet_account_error_mapper",
     "get_hyperliquid_wallet_account_history_error_mapper",
+    "get_hyperliquid_wallet_funding_error_mapper",
     "get_hyperliquid_wallet_position_changes_error_mapper",
     "get_hyperliquid_wallet_positions_error_mapper",
     "get_hyperliquid_wallet_positions_history_error_mapper",
+    "get_hyperliquid_wallet_profile_error_mapper",
     "get_incident_error_mapper",
     "get_instrument_error_mapper",
     "get_latency_metrics_error_mapper",
@@ -894,7 +956,9 @@ __all__ = [
     "get_open_interest_error_mapper",
     "get_orderbook_error_mapper",
     "get_orderbook_history_error_mapper",
+    "get_positions_freshness_error_mapper",
     "get_public_coverage_status_error_mapper",
+    "get_public_incident_error_mapper",
     "get_public_stats_error_mapper",
     "get_rh_lighter_account_position_changes_error_mapper",
     "get_rh_lighter_account_positions_error_mapper",
@@ -924,6 +988,7 @@ __all__ = [
     "get_trades_cursor_error_mapper",
     "get_trades_error_mapper",
     "get_webhook_limits_error_mapper",
+    "list_capabilities_error_mapper",
     "list_hip3_instruments_error_mapper",
     "list_hip4_instruments_error_mapper",
     "list_hip4_outcomes_error_mapper",
@@ -932,6 +997,7 @@ __all__ = [
     "list_incidents_error_mapper",
     "list_instruments_error_mapper",
     "list_lighter_instruments_error_mapper",
+    "list_public_incidents_error_mapper",
     "list_rh_lighter_instruments_error_mapper",
     "list_symbols_error_mapper",
     "list_webhook_deliveries_error_mapper",

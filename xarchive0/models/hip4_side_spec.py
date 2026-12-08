@@ -3,14 +3,14 @@ from __future__ import annotations
 from typing_extensions import TypedDict
 
 from ..core import SdkBaseModel
-from .enums.side0_x_archive_hip4_outcomes_instruments_api import Side0XArchiveHip4OutcomesInstrumentsApiOrInt
+from .enums.side0_xarchive_hip4_outcomes_instruments_api import Side0XarchiveHip4OutcomesInstrumentsApiOrInt
 
 
 class Hip4SideSpec(SdkBaseModel):
     """Per-side spec nested in ``Hip4OutcomeAggregate.side_specs``. One element per side (typically two: side 0 = Yes,
     side 1 = No)."""
 
-    side: Side0XArchiveHip4OutcomesInstrumentsApiOrInt
+    side: Side0XarchiveHip4OutcomesInstrumentsApiOrInt
     """Side index: 0 = Yes, 1 = No"""
 
     name: str
@@ -25,7 +25,7 @@ class Hip4SideSpec(SdkBaseModel):
 
 
 class Hip4SideSpecDict(TypedDict):
-    side: Side0XArchiveHip4OutcomesInstrumentsApiOrInt
+    side: Side0XarchiveHip4OutcomesInstrumentsApiOrInt
     name: str
     coin: str
     asset_id: int

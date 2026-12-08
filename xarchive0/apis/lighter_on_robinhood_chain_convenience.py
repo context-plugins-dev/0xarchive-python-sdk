@@ -22,16 +22,10 @@ from ..errors.get_rh_lighter_price_history_error import (
     get_rh_lighter_price_history_error_mapper,
 )
 from ..errors.get_rh_lighter_summary_error import GetRhLighterSummaryErrorBody, get_rh_lighter_summary_error_mapper
-from ..models.api_response_coin_freshness0_x_archive_lighter_on_robinhood_chain_convenience_api import (
-    ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi,
-)
-from ..models.api_response_coin_summary0_x_archive_lighter_on_robinhood_chain_convenience_api import (
-    ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi,
-)
-from ..models.api_response_price_snapshot_array0_x_archive_lighter_on_robinhood_chain_convenience_api import (
-    ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi,
-)
-from ..models.enums.interval0_x_archive_hyperliquid_breadth_api import Interval0XArchiveHyperliquidBreadthApiOrStr
+from ..models.api_response_coin_freshness import ApiResponseCoinFreshness
+from ..models.api_response_coin_summary import ApiResponseCoinSummary
+from ..models.api_response_price_snapshot_array import ApiResponsePriceSnapshotArray
+from ..models.enums.interval import IntervalOrStr
 from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..models.unions.time_input import TimeInput, TimeInputDict
 from ..server.server import Server
@@ -47,7 +41,7 @@ class LighterOnRobinhoodChainConvenience:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi:
+    ) -> ApiResponseCoinFreshness:
         """Check when data was last updated for each data type for one Lighter on Robinhood Chain market.
 
         Args:
@@ -92,12 +86,12 @@ class LighterOnRobinhoodChainConvenience:
         *,
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         limit: int | None = 100,
         cursor: str | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi:
+    ) -> ApiResponsePriceSnapshotArray:
         """Get Lighter on Robinhood Chain mark and oracle price history. Lightweight projection of open interest data
         returning only price fields, from August 22, 2026 18:43 UTC.
 
@@ -158,7 +152,7 @@ class LighterOnRobinhoodChainConvenience:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi:
+    ) -> ApiResponseCoinSummary:
         """Get a combined Lighter on Robinhood Chain market summary including price, funding, and open interest in a
         single call.
 
@@ -213,7 +207,7 @@ class AsyncLighterOnRobinhoodChainConvenience:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi:
+    ) -> ApiResponseCoinFreshness:
         """Check when data was last updated for each data type for one Lighter on Robinhood Chain market.
 
         Args:
@@ -258,12 +252,12 @@ class AsyncLighterOnRobinhoodChainConvenience:
         *,
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         limit: int | None = 100,
         cursor: str | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi:
+    ) -> ApiResponsePriceSnapshotArray:
         """Get Lighter on Robinhood Chain mark and oracle price history. Lightweight projection of open interest data
         returning only price fields, from August 22, 2026 18:43 UTC.
 
@@ -324,7 +318,7 @@ class AsyncLighterOnRobinhoodChainConvenience:
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi:
+    ) -> ApiResponseCoinSummary:
         """Get a combined Lighter on Robinhood Chain market summary including price, funding, and open interest in a
         single call.
 
@@ -376,9 +370,7 @@ class LighterOnRobinhoodChainConvenienceWithRawResponse(SecuredRawResponse[RawCl
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi, GetRhLighterFreshnessErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseCoinFreshness, GetRhLighterFreshnessErrorBody]:
         """Check when data was last updated for each data type for one Lighter on Robinhood Chain market.
 
         Args:
@@ -412,7 +404,7 @@ class LighterOnRobinhoodChainConvenienceWithRawResponse(SecuredRawResponse[RawCl
             path_params=[param[str]("symbol", symbol)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi],
+            decoder=json_decoder[ApiResponseCoinFreshness],
             error_mapper=get_rh_lighter_freshness_error_mapper,
             request_options=request_options,
         )
@@ -423,14 +415,12 @@ class LighterOnRobinhoodChainConvenienceWithRawResponse(SecuredRawResponse[RawCl
         *,
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         limit: int | None = 100,
         cursor: str | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi, GetRhLighterPriceHistoryErrorBody
-    ]:
+    ) -> ApiResult[ApiResponsePriceSnapshotArray, GetRhLighterPriceHistoryErrorBody]:
         """Get Lighter on Robinhood Chain mark and oracle price history. Lightweight projection of open interest data
         returning only price fields, from August 22, 2026 18:43 UTC.
 
@@ -473,13 +463,13 @@ class LighterOnRobinhoodChainConvenienceWithRawResponse(SecuredRawResponse[RawCl
             query_params=[
                 param[TimeInput | TimeInputDict | None]("start", start),
                 param[TimeInput | TimeInputDict | None]("end", end),
-                param[Interval0XArchiveHyperliquidBreadthApiOrStr | None]("interval", interval),
+                param[IntervalOrStr | None]("interval", interval),
                 param[int | None]("limit", limit),
                 param[str | None]("cursor", cursor),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi],
+            decoder=json_decoder[ApiResponsePriceSnapshotArray],
             error_mapper=get_rh_lighter_price_history_error_mapper,
             request_options=request_options,
         )
@@ -490,7 +480,7 @@ class LighterOnRobinhoodChainConvenienceWithRawResponse(SecuredRawResponse[RawCl
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi, GetRhLighterSummaryErrorBody]:
+    ) -> ApiResult[ApiResponseCoinSummary, GetRhLighterSummaryErrorBody]:
         """Get a combined Lighter on Robinhood Chain market summary including price, funding, and open interest in a
         single call.
 
@@ -525,7 +515,7 @@ class LighterOnRobinhoodChainConvenienceWithRawResponse(SecuredRawResponse[RawCl
             path_params=[param[str]("symbol", symbol)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi],
+            decoder=json_decoder[ApiResponseCoinSummary],
             error_mapper=get_rh_lighter_summary_error_mapper,
             request_options=request_options,
         )
@@ -540,9 +530,7 @@ class AsyncLighterOnRobinhoodChainConvenienceWithRawResponse(
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi, GetRhLighterFreshnessErrorBody
-    ]:
+    ) -> ApiResult[ApiResponseCoinFreshness, GetRhLighterFreshnessErrorBody]:
         """Check when data was last updated for each data type for one Lighter on Robinhood Chain market.
 
         Args:
@@ -576,7 +564,7 @@ class AsyncLighterOnRobinhoodChainConvenienceWithRawResponse(
             path_params=[param[str]("symbol", symbol)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseCoinFreshness0XArchiveLighterOnRobinhoodChainConvenienceApi],
+            decoder=async_json_decoder[ApiResponseCoinFreshness],
             error_mapper=get_rh_lighter_freshness_error_mapper,
             request_options=request_options,
         )
@@ -587,14 +575,12 @@ class AsyncLighterOnRobinhoodChainConvenienceWithRawResponse(
         *,
         start: TimeInput | TimeInputDict | None = None,
         end: TimeInput | TimeInputDict | None = None,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = None,
+        interval: IntervalOrStr | None = None,
         limit: int | None = 100,
         cursor: str | None = None,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi, GetRhLighterPriceHistoryErrorBody
-    ]:
+    ) -> ApiResult[ApiResponsePriceSnapshotArray, GetRhLighterPriceHistoryErrorBody]:
         """Get Lighter on Robinhood Chain mark and oracle price history. Lightweight projection of open interest data
         returning only price fields, from August 22, 2026 18:43 UTC.
 
@@ -637,13 +623,13 @@ class AsyncLighterOnRobinhoodChainConvenienceWithRawResponse(
             query_params=[
                 param[TimeInput | TimeInputDict | None]("start", start),
                 param[TimeInput | TimeInputDict | None]("end", end),
-                param[Interval0XArchiveHyperliquidBreadthApiOrStr | None]("interval", interval),
+                param[IntervalOrStr | None]("interval", interval),
                 param[int | None]("limit", limit),
                 param[str | None]("cursor", cursor),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponsePriceSnapshotArray0XArchiveLighterOnRobinhoodChainConvenienceApi],
+            decoder=async_json_decoder[ApiResponsePriceSnapshotArray],
             error_mapper=get_rh_lighter_price_history_error_mapper,
             request_options=request_options,
         )
@@ -654,7 +640,7 @@ class AsyncLighterOnRobinhoodChainConvenienceWithRawResponse(
         *,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi, GetRhLighterSummaryErrorBody]:
+    ) -> ApiResult[ApiResponseCoinSummary, GetRhLighterSummaryErrorBody]:
         """Get a combined Lighter on Robinhood Chain market summary including price, funding, and open interest in a
         single call.
 
@@ -689,7 +675,7 @@ class AsyncLighterOnRobinhoodChainConvenienceWithRawResponse(
             path_params=[param[str]("symbol", symbol)],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[ApiResponseCoinSummary0XArchiveLighterOnRobinhoodChainConvenienceApi],
+            decoder=async_json_decoder[ApiResponseCoinSummary],
             error_mapper=get_rh_lighter_summary_error_mapper,
             request_options=request_options,
         )

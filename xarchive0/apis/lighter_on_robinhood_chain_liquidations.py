@@ -21,14 +21,9 @@ from ..errors.get_rh_lighter_liquidations_error import (
     GetRhLighterLiquidationsErrorBody,
     get_rh_lighter_liquidations_error_mapper,
 )
-from ..models.api_response_lighter_liquidation_array0_x_archive_lighter_on_robinhood_chain_liquidations_api import (
-    ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi,
-)
+from ..models.api_response_lighter_liquidation_array import ApiResponseLighterLiquidationArray
 from ..models.api_response_lighter_liquidation_volume_array import ApiResponseLighterLiquidationVolumeArray
-from ..models.enums.interval0_x_archive_hyperliquid_breadth_api import (
-    Interval0XArchiveHyperliquidBreadthApi,
-    Interval0XArchiveHyperliquidBreadthApiOrStr,
-)
+from ..models.enums.interval import Interval, IntervalOrStr
 from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..models.unions.time_input import TimeInput, TimeInputDict
 from ..server.server import Server
@@ -46,7 +41,7 @@ class LighterOnRobinhoodChainLiquidations:
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = Interval0XArchiveHyperliquidBreadthApi._1H,
+        interval: IntervalOrStr | None = Interval._1H,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResponseLighterLiquidationVolumeArray:
@@ -117,7 +112,7 @@ class LighterOnRobinhoodChainLiquidations:
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi:
+    ) -> ApiResponseLighterLiquidationArray:
         """Get Lighter on Robinhood Chain liquidation events in a bounded time range using cursor pagination. Served
         from June 26, 2026 20:10:26 UTC. Rows from before live capture began on August 22, 2026 carry ``source:
         "bucket"`` and an empty ``raw_json``, and live-captured rows carry ``source: "ws"`` and the venue's raw JSON.
@@ -191,7 +186,7 @@ class AsyncLighterOnRobinhoodChainLiquidations:
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = Interval0XArchiveHyperliquidBreadthApi._1H,
+        interval: IntervalOrStr | None = Interval._1H,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResponseLighterLiquidationVolumeArray:
@@ -262,7 +257,7 @@ class AsyncLighterOnRobinhoodChainLiquidations:
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi:
+    ) -> ApiResponseLighterLiquidationArray:
         """Get Lighter on Robinhood Chain liquidation events in a bounded time range using cursor pagination. Served
         from June 26, 2026 20:10:26 UTC. Rows from before live capture began on August 22, 2026 carry ``source:
         "bucket"`` and an empty ``raw_json``, and live-captured rows carry ``source: "ws"`` and the venue's raw JSON.
@@ -333,7 +328,7 @@ class LighterOnRobinhoodChainLiquidationsWithRawResponse(SecuredRawResponse[RawC
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = Interval0XArchiveHyperliquidBreadthApi._1H,
+        interval: IntervalOrStr | None = Interval._1H,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseLighterLiquidationVolumeArray, GetRhLighterLiquidationVolumeErrorBody]:
@@ -384,7 +379,7 @@ class LighterOnRobinhoodChainLiquidationsWithRawResponse(SecuredRawResponse[RawC
                 param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
-                param[Interval0XArchiveHyperliquidBreadthApiOrStr | None]("interval", interval),
+                param[IntervalOrStr | None]("interval", interval),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
@@ -403,10 +398,7 @@ class LighterOnRobinhoodChainLiquidationsWithRawResponse(SecuredRawResponse[RawC
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: RequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi,
-        GetRhLighterLiquidationsErrorBody,
-    ]:
+    ) -> ApiResult[ApiResponseLighterLiquidationArray, GetRhLighterLiquidationsErrorBody]:
         """Get Lighter on Robinhood Chain liquidation events in a bounded time range using cursor pagination. Served
         from June 26, 2026 20:10:26 UTC. Rows from before live capture began on August 22, 2026 carry ``source:
         "bucket"`` and an empty ``raw_json``, and live-captured rows carry ``source: "ws"`` and the venue's raw JSON.
@@ -457,7 +449,7 @@ class LighterOnRobinhoodChainLiquidationsWithRawResponse(SecuredRawResponse[RawC
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=json_decoder[ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi],
+            decoder=json_decoder[ApiResponseLighterLiquidationArray],
             error_mapper=get_rh_lighter_liquidations_error_mapper,
             request_options=request_options,
         )
@@ -474,7 +466,7 @@ class AsyncLighterOnRobinhoodChainLiquidationsWithRawResponse(
         end: TimeInput | TimeInputDict | None = None,
         cursor: str | None = None,
         limit: int | None = 100,
-        interval: Interval0XArchiveHyperliquidBreadthApiOrStr | None = Interval0XArchiveHyperliquidBreadthApi._1H,
+        interval: IntervalOrStr | None = Interval._1H,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseLighterLiquidationVolumeArray, GetRhLighterLiquidationVolumeErrorBody]:
@@ -525,7 +517,7 @@ class AsyncLighterOnRobinhoodChainLiquidationsWithRawResponse(
                 param[TimeInput | TimeInputDict | None]("end", end),
                 param[str | None]("cursor", cursor),
                 param[int | None]("limit", limit),
-                param[Interval0XArchiveHyperliquidBreadthApiOrStr | None]("interval", interval),
+                param[IntervalOrStr | None]("interval", interval),
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
@@ -544,10 +536,7 @@ class AsyncLighterOnRobinhoodChainLiquidationsWithRawResponse(
         limit: int | None = 100,
         x_archive_version0: XArchiveVersion0OrStr | None = None,
         request_options: AsyncRequestOptionsOrDict | None = None,
-    ) -> ApiResult[
-        ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi,
-        GetRhLighterLiquidationsErrorBody,
-    ]:
+    ) -> ApiResult[ApiResponseLighterLiquidationArray, GetRhLighterLiquidationsErrorBody]:
         """Get Lighter on Robinhood Chain liquidation events in a bounded time range using cursor pagination. Served
         from June 26, 2026 20:10:26 UTC. Rows from before live capture began on August 22, 2026 carry ``source:
         "bucket"`` and an empty ``raw_json``, and live-captured rows carry ``source: "ws"`` and the venue's raw JSON.
@@ -598,9 +587,7 @@ class AsyncLighterOnRobinhoodChainLiquidationsWithRawResponse(
             ],
             headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
-            decoder=async_json_decoder[
-                ApiResponseLighterLiquidationArray0XArchiveLighterOnRobinhoodChainLiquidationsApi
-            ],
+            decoder=async_json_decoder[ApiResponseLighterLiquidationArray],
             error_mapper=get_rh_lighter_liquidations_error_mapper,
             request_options=request_options,
         )

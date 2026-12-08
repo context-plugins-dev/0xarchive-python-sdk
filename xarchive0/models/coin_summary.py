@@ -15,8 +15,11 @@ class CoinSummary(SdkBaseModel):
     coin: str
     """Trading pair symbol (deprecated, use symbol instead)"""
 
-    timestamp: RFC3339DateTime
-    """Summary timestamp (UTC)"""
+    timestamp: RFC3339DateTime | None
+    """Time of the market data the summary is built from (UTC): the market-context sample its prices, open interest and
+    funding come from. When the open-interest and funding samples differ, the older of the two; HIP-4 has no funding and
+    uses the open-interest sample. Trailing 24-hour totals do not set it. Never the request time. ``null`` when no
+    market data was available."""
 
     mark_price: OptionalNullable[str] = UNSET
     """Current mark price"""
@@ -52,7 +55,7 @@ class CoinSummary(SdkBaseModel):
 class CoinSummaryDict(TypedDict):
     symbol: str
     coin: str
-    timestamp: RFC3339DateTime
+    timestamp: RFC3339DateTime | None
     mark_price: NotRequired[str | None]
     oracle_price: NotRequired[str | None]
     mid_price: NotRequired[str | None]

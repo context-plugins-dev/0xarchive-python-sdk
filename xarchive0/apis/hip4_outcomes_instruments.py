@@ -17,6 +17,7 @@ from ..errors.get_hip4_instrument_error import GetHip4InstrumentErrorBody, get_h
 from ..errors.list_hip4_instruments_error import ListHip4InstrumentsErrorBody, list_hip4_instruments_error_mapper
 from ..models.api_response_hip4_outcome import ApiResponseHip4Outcome
 from ..models.api_response_hip4_outcome_array import ApiResponseHip4OutcomeArray
+from ..models.enums.x_archive_version0 import XArchiveVersion0OrStr
 from ..server.server import Server
 
 
@@ -25,7 +26,11 @@ class Hip4OutcomesInstruments:
         self._with_raw_response = Hip4OutcomesInstrumentsWithRawResponse(client, server, auth)
 
     def get_hip4_instrument(
-        self, symbol: str, *, request_options: RequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResponseHip4Outcome:
         """Get a single HIP-4 per-side instrument by coin id (e.g., ``0``, ``1``). The ``#``-prefixed form (``#0``,
         ``#1``) is also accepted.
@@ -33,6 +38,23 @@ class Hip4OutcomesInstruments:
         Args:
             symbol: HIP-4 coin id (e.g., ``0`` for outcome 0 Yes side, ``1`` for No side). The ``#``-prefixed form
                 (``#0``, ``#1``) is also accepted.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -40,17 +62,51 @@ class Hip4OutcomesInstruments:
             HIP-4 instrument detail
 
         Raises:
-            ApiError: Invalid request Authentication required Resource not found Rate limit exceeded ``error`` is
-                ``Error | RawError``."""
-        return unwrap(self._with_raw_response.get_hip4_instrument(symbol, request_options=request_options))
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. Not found. ``not_found``:
+                the resource id is unknown. ``unsupported_for_venue``: the venue does not offer this datatype
+                (``available_on`` names where it is served). ``route_not_found``: no route matches the path. Rate limit,
+                concurrency limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse |
+                RawError``."""
+        return unwrap(
+            self._with_raw_response.get_hip4_instrument(
+                symbol, x_archive_version0=x_archive_version0, request_options=request_options
+            ),
+        )
 
     def list_hip4_instruments(
-        self, *, request_options: RequestOptionsOrDict | None = None
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResponseHip4OutcomeArray:
         """List all HIP-4 outcome-market per-side instruments (one row per ``#N`` coin). Each outcome has two sides:
         side 0 (Yes) and side 1 (No). Coins are ``#``-prefixed.
 
         Args:
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page. Paging is opt-in: with neither ``cursor`` nor ``limit`` the whole
+                universe is returned in one response.
+            limit: Instruments per page when paging (default: 100, max: 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -58,8 +114,14 @@ class Hip4OutcomesInstruments:
             List of HIP-4 per-side instruments
 
         Raises:
-            ApiError: Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
-        return unwrap(self._with_raw_response.list_hip4_instruments(request_options=request_options))
+            ApiError: Authentication required: the API key is missing or invalid. The request is outside the plan's
+                history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency limit
+                or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
+        return unwrap(
+            self._with_raw_response.list_hip4_instruments(
+                cursor=cursor, limit=limit, x_archive_version0=x_archive_version0, request_options=request_options
+            ),
+        )
 
     @property
     def with_raw_response(self) -> Hip4OutcomesInstrumentsWithRawResponse:
@@ -71,7 +133,11 @@ class AsyncHip4OutcomesInstruments:
         self._with_raw_response = AsyncHip4OutcomesInstrumentsWithRawResponse(client, server, auth)
 
     async def get_hip4_instrument(
-        self, symbol: str, *, request_options: AsyncRequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResponseHip4Outcome:
         """Get a single HIP-4 per-side instrument by coin id (e.g., ``0``, ``1``). The ``#``-prefixed form (``#0``,
         ``#1``) is also accepted.
@@ -79,6 +145,23 @@ class AsyncHip4OutcomesInstruments:
         Args:
             symbol: HIP-4 coin id (e.g., ``0`` for outcome 0 Yes side, ``1`` for No side). The ``#``-prefixed form
                 (``#0``, ``#1``) is also accepted.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -86,17 +169,51 @@ class AsyncHip4OutcomesInstruments:
             HIP-4 instrument detail
 
         Raises:
-            ApiError: Invalid request Authentication required Resource not found Rate limit exceeded ``error`` is
-                ``Error | RawError``."""
-        return unwrap(await self._with_raw_response.get_hip4_instrument(symbol, request_options=request_options))
+            ApiError: Invalid request: a parameter, symbol, interval, cursor or time range failed validation. See
+                ``error_code``. Authentication required: the API key is missing or invalid. Not found. ``not_found``:
+                the resource id is unknown. ``unsupported_for_venue``: the venue does not offer this datatype
+                (``available_on`` names where it is served). ``route_not_found``: no route matches the path. Rate limit,
+                concurrency limit or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse |
+                RawError``."""
+        return unwrap(
+            await self._with_raw_response.get_hip4_instrument(
+                symbol, x_archive_version0=x_archive_version0, request_options=request_options
+            ),
+        )
 
     async def list_hip4_instruments(
-        self, *, request_options: AsyncRequestOptionsOrDict | None = None
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResponseHip4OutcomeArray:
         """List all HIP-4 outcome-market per-side instruments (one row per ``#N`` coin). Each outcome has two sides:
         side 0 (Yes) and side 1 (No). Coins are ``#``-prefixed.
 
         Args:
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page. Paging is opt-in: with neither ``cursor`` nor ``limit`` the whole
+                universe is returned in one response.
+            limit: Instruments per page when paging (default: 100, max: 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -104,8 +221,14 @@ class AsyncHip4OutcomesInstruments:
             List of HIP-4 per-side instruments
 
         Raises:
-            ApiError: Authentication required Rate limit exceeded ``error`` is ``Error | RawError``."""
-        return unwrap(await self._with_raw_response.list_hip4_instruments(request_options=request_options))
+            ApiError: Authentication required: the API key is missing or invalid. The request is outside the plan's
+                history window or per-request span, or the key is not allowed to make it. Rate limit, concurrency limit
+                or monthly credits exceeded. See ``error_code``. ``error`` is ``ErrorResponse | RawError``."""
+        return unwrap(
+            await self._with_raw_response.list_hip4_instruments(
+                cursor=cursor, limit=limit, x_archive_version0=x_archive_version0, request_options=request_options
+            ),
+        )
 
     @property
     def with_raw_response(self) -> AsyncHip4OutcomesInstrumentsWithRawResponse:
@@ -114,7 +237,11 @@ class AsyncHip4OutcomesInstruments:
 
 class Hip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Server, AuthSchemes]):
     def get_hip4_instrument(
-        self, symbol: str, *, request_options: RequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseHip4Outcome, GetHip4InstrumentErrorBody]:
         """Get a single HIP-4 per-side instrument by coin id (e.g., ``0``, ``1``). The ``#``-prefixed form (``#0``,
         ``#1``) is also accepted.
@@ -122,6 +249,23 @@ class Hip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Serve
         Args:
             symbol: HIP-4 coin id (e.g., ``0`` for outcome 0 Yes side, ``1`` for No side). The ``#``-prefixed form
                 (``#0``, ``#1``) is also accepted.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -131,6 +275,7 @@ class Hip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Serve
             http_method="GET",
             url_template=self._server.default("/v1/hyperliquid/hip4/instruments/{symbol}"),
             path_params=[param[str]("symbol", symbol)],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[ApiResponseHip4Outcome],
             error_mapper=get_hip4_instrument_error_mapper,
@@ -138,12 +283,38 @@ class Hip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Serve
         )
 
     def list_hip4_instruments(
-        self, *, request_options: RequestOptionsOrDict | None = None
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: RequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseHip4OutcomeArray, ListHip4InstrumentsErrorBody]:
         """List all HIP-4 outcome-market per-side instruments (one row per ``#N`` coin). Each outcome has two sides:
         side 0 (Yes) and side 1 (No). Coins are ``#``-prefixed.
 
         Args:
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page. Paging is opt-in: with neither ``cursor`` nor ``limit`` the whole
+                universe is returned in one response.
+            limit: Instruments per page when paging (default: 100, max: 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -152,6 +323,8 @@ class Hip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Serve
         return self._client.execute(
             http_method="GET",
             url_template=self._server.default("/v1/hyperliquid/hip4/instruments"),
+            query_params=[param[str | None]("cursor", cursor), param[int | None]("limit", limit)],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=json_decoder[ApiResponseHip4OutcomeArray],
             error_mapper=list_hip4_instruments_error_mapper,
@@ -161,7 +334,11 @@ class Hip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[RawClient, Serve
 
 class AsyncHip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[AsyncRawClient, Server, AsyncAuthSchemes]):
     async def get_hip4_instrument(
-        self, symbol: str, *, request_options: AsyncRequestOptionsOrDict | None = None
+        self,
+        symbol: str,
+        *,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseHip4Outcome, GetHip4InstrumentErrorBody]:
         """Get a single HIP-4 per-side instrument by coin id (e.g., ``0``, ``1``). The ``#``-prefixed form (``#0``,
         ``#1``) is also accepted.
@@ -169,6 +346,23 @@ class AsyncHip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[AsyncRawCli
         Args:
             symbol: HIP-4 coin id (e.g., ``0`` for outcome 0 Yes side, ``1`` for No side). The ``#``-prefixed form
                 (``#0``, ``#1``) is also accepted.
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -178,6 +372,7 @@ class AsyncHip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[AsyncRawCli
             http_method="GET",
             url_template=self._server.default("/v1/hyperliquid/hip4/instruments/{symbol}"),
             path_params=[param[str]("symbol", symbol)],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[ApiResponseHip4Outcome],
             error_mapper=get_hip4_instrument_error_mapper,
@@ -185,12 +380,38 @@ class AsyncHip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[AsyncRawCli
         )
 
     async def list_hip4_instruments(
-        self, *, request_options: AsyncRequestOptionsOrDict | None = None
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = 100,
+        x_archive_version0: XArchiveVersion0OrStr | None = None,
+        request_options: AsyncRequestOptionsOrDict | None = None,
     ) -> ApiResult[ApiResponseHip4OutcomeArray, ListHip4InstrumentsErrorBody]:
         """List all HIP-4 outcome-market per-side instruments (one row per ``#N`` coin). Each outcome has two sides:
         side 0 (Yes) and side 1 (No). Coins are ``#``-prefixed.
 
         Args:
+            cursor: Opaque pagination cursor: pass ``meta.next_cursor`` from the previous page unchanged, with the same
+                filters. Omit it for the first page. Paging is opt-in: with neither ``cursor`` nor ``limit`` the whole
+                universe is returned in one response.
+            limit: Instruments per page when paging (default: 100, max: 1000).
+            x_archive_version0: Selects the 2026-10 response contract. Send ``2026-10-01``; any dated version on or
+                after it selects the same shapes. Without the header every response keeps its existing shape. With it: -
+                The data quality routes, ``/v1/status/coverage`` and ``/v1/symbols`` answer the standard ``{success,
+                data, meta}`` envelope. - Record times that are integer milliseconds by default become RFC 3339 UTC
+                strings with millisecond precision, and the integer moves to a ``*_ms`` field: L4 resting-order
+                ``timestamp`` (``timestamp_ms``), CVD buckets, HIP-3 oracle reads, Lighter and Lighter on Robinhood
+                Chain liquidations and liquidation volume. Levels and trigger-levels ``snapshot_ts`` become RFC 3339
+                with ``snapshot_ts_ms``. - Error bodies carry the contract ``error_code`` names: ``invalid_parameter``
+                instead of ``invalid_query_params`` and ``invalid_path_params``, ``historical_depth_exceeded`` instead
+                of ``history_window_exceeded``, and ``historical_range_exceeded`` instead of ``request_range_exceeded``;
+                a malformed cursor that fails to parse answers 400 ``invalid_cursor`` instead of
+                ``invalid_query_params``. With ``0xArchive-Version: 2026-10-01``, malformed cursors on trades,
+                liquidations, L2 and L4 diffs, order history, TP/SL and order-flow routes answer 400 ``invalid_cursor``.
+                Without the header, the first six route families treat a malformed cursor as no cursor and return the
+                first page; order flow answers 400 ``invalid_query_params``. Malformed trade time inputs answer 400
+                ``invalid_time_range`` with the header and 400 ``invalid_query_params`` without it. The response echoes
+                the selected version in its own ``0xArchive-Version`` header.
             request_options: Per-call overrides for this one request, such as a timeout, extra headers, or its retry
                 count and statuses.
 
@@ -199,6 +420,8 @@ class AsyncHip4OutcomesInstrumentsWithRawResponse(SecuredRawResponse[AsyncRawCli
         return await self._client.execute(
             http_method="GET",
             url_template=self._server.default("/v1/hyperliquid/hip4/instruments"),
+            query_params=[param[str | None]("cursor", cursor), param[int | None]("limit", limit)],
+            headers=[param[XArchiveVersion0OrStr | None]("0xArchive-Version", x_archive_version0)],
             auth_scheme=self._auth.api_key_auth,
             decoder=async_json_decoder[ApiResponseHip4OutcomeArray],
             error_mapper=list_hip4_instruments_error_mapper,

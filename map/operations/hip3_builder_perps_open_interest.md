@@ -10,36 +10,40 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/hyperliquid/hip3/openinterest/{symbol}/current`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_current_hip3_open_interest(symbol: str, *, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_current_hip3_open_interest(symbol: str, *, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path
+- **Params**: `symbol` — path · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseOpenInterest`
 - **Returns (raw)**: `ApiResult[ApiResponseOpenInterest, GetCurrentHip3OpenInterestErrorBody]`
 - **Error**: `GetCurrentHip3OpenInterestErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 404, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 404, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseOpenInterest` | `xarchive0/models/api_response_open_interest.py` |
 | `GetCurrentHip3OpenInterestErrorBody` | `xarchive0/errors/get_current_hip3_open_interest_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 
 ### client.hip3_builder_perps_open_interest.get_hip3_open_interest
 
 - **Route**: `GET /v1/hyperliquid/hip3/openinterest/{symbol}`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_hip3_open_interest(symbol: str, *, start: int | None = None, end: int | None = None, cursor: int | None = None, limit: int | None = 100, interval: IntervalOrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_hip3_open_interest(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, limit: int | None = 100, interval: IntervalOrStr | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
-- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `interval` — query
+- **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `limit` — query · `interval` — query · `x_archive_version0` — header `0xArchive-Version`
 - **Returns (parsed)**: `ApiResponseOpenInterestArray`
 - **Returns (raw)**: `ApiResult[ApiResponseOpenInterestArray, GetHip3OpenInterestErrorBody]`
 - **Error**: `GetHip3OpenInterestErrorBody` — **Case A (typed)**
-- **Error arms**: `Error` [400, 401, 429] · `RawError` [anything unmapped]
+- **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
 | Type | Source |
 | --- | --- |
+| `TimeInput` | `xarchive0/models/unions/time_input.py` |
+| `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
 | `IntervalOrStr` | `xarchive0/models/enums/interval.py` |
+| `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
 | `ApiResponseOpenInterestArray` | `xarchive0/models/api_response_open_interest_array.py` |
 | `GetHip3OpenInterestErrorBody` | `xarchive0/errors/get_hip3_open_interest_error.py` |
-| `Error` | `xarchive0/models/error.py` |
+| `ErrorResponse` | `xarchive0/models/error_response.py` |
 

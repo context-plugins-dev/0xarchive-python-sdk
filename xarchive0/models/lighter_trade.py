@@ -3,11 +3,11 @@ from __future__ import annotations
 from typing_extensions import NotRequired, TypedDict
 
 from ..core import UNSET, Optional, OptionalNullable, RFC3339DateTime, SdkBaseModel
-from .enums.side0_x_archive_lighter_on_robinhood_chain_trades_api import (
-    Side0XArchiveLighterOnRobinhoodChainTradesApiOrStr,
+from .enums.side0_xarchive_lighter_on_robinhood_chain_trades_api import (
+    Side0XarchiveLighterOnRobinhoodChainTradesApiOrStr,
 )
-from .enums.source0_x_archive_lighter_on_robinhood_chain_trades_api import (
-    Source0XArchiveLighterOnRobinhoodChainTradesApiOrStr,
+from .enums.source0_xarchive_lighter_on_robinhood_chain_trades_api import (
+    Source0XarchiveLighterOnRobinhoodChainTradesApiOrStr,
 )
 
 
@@ -24,7 +24,7 @@ class LighterTrade(SdkBaseModel):
     symbol: str
     """Trading pair symbol"""
 
-    side: Side0XArchiveLighterOnRobinhoodChainTradesApiOrStr
+    side: Side0XarchiveLighterOnRobinhoodChainTradesApiOrStr
     """Trade side of the account this row belongs to: 'B' (buy) or 'A' (sell/ask)"""
 
     price: str
@@ -54,7 +54,7 @@ class LighterTrade(SdkBaseModel):
     account_index: Optional[str] = UNSET
     """Lighter numeric account index this row belongs to (serialized as a string)"""
 
-    source: Source0XArchiveLighterOnRobinhoodChainTradesApiOrStr
+    source: Source0XarchiveLighterOnRobinhoodChainTradesApiOrStr
     """Row provenance: 'bucket' = canonical (finalized by the daily reconcile of the deployment's published trade
     history), 'ws' = preliminary real-time capture"""
 
@@ -113,7 +113,7 @@ class LighterTrade(SdkBaseModel):
 class LighterTradeDict(TypedDict):
     coin: str
     symbol: str
-    side: Side0XArchiveLighterOnRobinhoodChainTradesApiOrStr
+    side: Side0XarchiveLighterOnRobinhoodChainTradesApiOrStr
     price: str
     size: str
     timestamp: RFC3339DateTime
@@ -123,7 +123,7 @@ class LighterTradeDict(TypedDict):
     crossed: bool
     fee: NotRequired[str | None]
     account_index: NotRequired[str]
-    source: Source0XArchiveLighterOnRobinhoodChainTradesApiOrStr
+    source: Source0XarchiveLighterOnRobinhoodChainTradesApiOrStr
     position_size_before: NotRequired[float | None]
     position_size_after: NotRequired[float | None]
     entry_quote_before: NotRequired[float | None]

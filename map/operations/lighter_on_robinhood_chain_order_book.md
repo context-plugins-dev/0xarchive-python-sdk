@@ -13,8 +13,8 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 - **Signature**: `def get_rh_lighter_orderbook(symbol: str, *, timestamp: TimeInput | TimeInputDict | None = None, depth: int | None = None, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `timestamp` — query · `depth` — query · `x_archive_version0` — header `0xArchive-Version`
-- **Returns (parsed)**: `ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi`
-- **Returns (raw)**: `ApiResult[ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi, GetRhLighterOrderbookErrorBody]`
+- **Returns (parsed)**: `ApiResponseOrderBook`
+- **Returns (raw)**: `ApiResult[ApiResponseOrderBook, GetRhLighterOrderbookErrorBody]`
 - **Error**: `GetRhLighterOrderbookErrorBody` — **Case A (typed)**
 - **Error arms**: `ErrorResponse` [400, 401, 403, 404, 429] · `RawError` [anything unmapped]
 
@@ -23,7 +23,7 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 | `TimeInput` | `xarchive0/models/unions/time_input.py` |
 | `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
-| `ApiResponseOrderBook0XArchiveLighterOnRobinhoodChainOrderBookApi` | `xarchive0/models/api_response_order_book0_x_archive_lighter_on_robinhood_chain_order_book_api.py` |
+| `ApiResponseOrderBook` | `xarchive0/models/api_response_order_book.py` |
 | `GetRhLighterOrderbookErrorBody` | `xarchive0/errors/get_rh_lighter_orderbook_error.py` |
 | `ErrorResponse` | `xarchive0/models/error_response.py` |
 
@@ -31,11 +31,11 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 
 - **Route**: `GET /v1/rh-lighter/orderbook/{symbol}/history`
 - **Auth**: `api_key_auth`
-- **Signature**: `def get_rh_lighter_orderbook_history(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, cursor_seq: int | None = None, limit: int | None = 100, depth: int | None = None, granularity: Granularity0XArchiveLighterL3OrderBookApiOrStr | None = Granularity0XArchiveLighterL3OrderBookApi.CHECKPOINT, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
+- **Signature**: `def get_rh_lighter_orderbook_history(symbol: str, *, start: TimeInput | TimeInputDict | None = None, end: TimeInput | TimeInputDict | None = None, cursor: str | None = None, cursor_seq: int | None = None, limit: int | None = 100, depth: int | None = None, granularity: Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr | None = Granularity0XarchiveLighterOnRobinhoodChainOrderBookApi.CHECKPOINT, x_archive_version0: XArchiveVersion0OrStr | None = None, request_options: RequestOptionsOrDict | None = None)`
   - required, positional: `symbol`
 - **Params**: `symbol` — path · `start` — query · `end` — query · `cursor` — query · `cursor_seq` — query · `limit` — query · `depth` — query · `granularity` — query · `x_archive_version0` — header `0xArchive-Version`
-- **Returns (parsed)**: `ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi`
-- **Returns (raw)**: `ApiResult[ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi, GetRhLighterOrderbookHistoryErrorBody]`
+- **Returns (parsed)**: `ApiResponseOrderBookArray`
+- **Returns (raw)**: `ApiResult[ApiResponseOrderBookArray, GetRhLighterOrderbookHistoryErrorBody]`
 - **Error**: `GetRhLighterOrderbookHistoryErrorBody` — **Case A (typed)**
 - **Error arms**: `ErrorResponse` [400, 401, 403, 429] · `RawError` [anything unmapped]
 
@@ -43,9 +43,9 @@ Each `###` block is one operation and assumes `sdk-map.md` is loaded: blocks omi
 | --- | --- |
 | `TimeInput` | `xarchive0/models/unions/time_input.py` |
 | `TimeInputDict` | `xarchive0/models/unions/time_input.py` |
-| `Granularity0XArchiveLighterL3OrderBookApiOrStr` | `xarchive0/models/enums/granularity0_x_archive_lighter_l3_order_book_api.py` |
+| `Granularity0XarchiveLighterOnRobinhoodChainOrderBookApiOrStr` | `xarchive0/models/enums/granularity0_xarchive_lighter_on_robinhood_chain_order_book_api.py` |
 | `XArchiveVersion0OrStr` | `xarchive0/models/enums/x_archive_version0.py` |
-| `ApiResponseOrderBookArray0XArchiveLighterOnRobinhoodChainOrderBookApi` | `xarchive0/models/api_response_order_book_array0_x_archive_lighter_on_robinhood_chain_order_book_api.py` |
+| `ApiResponseOrderBookArray` | `xarchive0/models/api_response_order_book_array.py` |
 | `GetRhLighterOrderbookHistoryErrorBody` | `xarchive0/errors/get_rh_lighter_orderbook_history_error.py` |
 | `ErrorResponse` | `xarchive0/models/error_response.py` |
 

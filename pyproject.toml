@@ -1,6 +1,6 @@
 [project]
 name = "xarchive0"
-version = "1.6.1"
+version = "1.16.0"
 description = "The official Python library for the 0xarchive API"
 authors = [
     { name = "0xArchive Support", email = "support@0xarchive.io" },
